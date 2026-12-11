@@ -102,7 +102,7 @@ class LocalAgentEngine(
             while (true) {
                 val calls = mutableListOf<Part.FunctionCall>()
                 val roundText = StringBuilder()
-                val req = ProviderRequest(cfg.model, cfg.systemPrompt, turns, specs, useSearch, cfg.includeThoughts && cap.thoughtSummaries, useCode)
+                val req = ProviderRequest(cfg.model.ifBlank { settings.modelFor(cfg.providerId) }, cfg.systemPrompt, turns, specs, useSearch, cfg.includeThoughts && cap.thoughtSummaries, useCode)
                 provider.stream(req).collect { ev ->
                     when (ev) {
                         is ProviderEvent.TextDelta -> {

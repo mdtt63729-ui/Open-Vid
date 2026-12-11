@@ -12,6 +12,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.openvid.ai.provider.AgentSettings
+import kotlinx.coroutines.launch
 
 @Composable
 private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) =
@@ -31,6 +32,9 @@ fun SettingsDialog(vm: ChatViewModel, onDismiss: () -> Unit) {
     var dynamic by remember { mutableStateOf(s0.dynamicColor) }
     var cleared by remember { mutableStateOf(false) }
     var key by remember { mutableStateOf("") }
+    var test by remember { mutableStateOf<String?>(null) }
+    var testing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val hasKey = remember(provider) { vm.keys.has(provider) }
     val cap = vm.providers.get(provider).capabilities
     AlertDialog(
@@ -51,6 +55,22 @@ fun SettingsDialog(vm: ChatViewModel, onDismiss: () -> Unit) {
                 if (cap.codeExecution) SwitchRow("Code execution (provider sandbox)", code) { code = it }
                 if (cap.thoughtSummaries) SwitchRow("Show thought summaries", thoughts) { thoughts = it }
                 if (android.os.Build.VERSION.SDK_INT >= 31) SwitchRow("Use system colors", dynamic) { dynamic = it }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(
+                        enabled = !testing,
+                        onClick = {
+                            testing = true; test = null
+                            val snap = AgentSettings(provider, model.trim(), system.trim(), web && cap.webSearch, thoughts && cap.thoughtSummaries, baseUrl.trim(), code && cap.codeExecution, dynamic)
+                            scope.launch {
+                                test = vm.testConnection(snap, key)
+                                testing = false
+                            }
+                        }
+                    ) { Text(if (testing) "Testing..." else "Test connection") }
+                    test?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp))
+                    }
+                }
                 TextButton({ vm.clearActivityHistory(); cleared = true }) { Text(if (cleared) "Activity history cleared" else "Clear activity history") }
                 Text("Your key stays on this device (encrypted) and is sent only to the provider you choose. Never ship a key inside a public app: it can be extracted.", style = MaterialTheme.typography.bodySmall)
             }

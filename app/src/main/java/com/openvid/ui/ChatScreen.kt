@@ -101,6 +101,9 @@ fun ChatScreen(vm: ChatViewModel, dark: Boolean, onToggleTheme: () -> Unit) {
                     }
                     if (attachOpen) Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { attachOpen = false } })
                 }
+                if (!vm.aiReady) {
+                    NoKeyBanner(onOpen = { showSettings = true })
+                }
                 Box(Modifier.align(Alignment.CenterHorizontally).widthIn(max = 560.dp).fillMaxWidth()
                     .navigationBarsPadding().padding(12.dp)) {
                     var h by remember { mutableIntStateOf(0) }
@@ -265,7 +268,7 @@ private fun AiMessage(m: Message, modifier: Modifier, speaker: Speaker, vm: Chat
     LaunchedEffect(copied) { if (copied) { delay(1600); copied = false } }
     Column(modifier.fillMaxWidth()) {
         m.requestId?.let { com.openvid.ai.presentation.ActivityPanel(it, Modifier.padding(bottom = 12.dp)) }
-        if (m.thinking && m.requestId == null) ThinkingDots() else if (m.text.isNotEmpty()) com.openvid.ai.presentation.StreamingMessage(m.text, m.streaming)
+        if (m.thinking && m.text.isEmpty()) ThinkingDots() else if (m.text.isNotEmpty()) com.openvid.ai.presentation.StreamingMessage(m.text, m.streaming)
         m.error?.let { err ->
             val cs = MaterialTheme.colorScheme
             Row(Modifier.padding(top = 8.dp).clip(RoundedCornerShape(14.dp)).background(cs.error.copy(alpha = 0.12f)).padding(start = 12.dp),
@@ -488,5 +491,20 @@ private fun DrawerContent(vm: ChatViewModel, dark: Boolean, onToggle: () -> Unit
                 Switch(dark, { onToggle() })
             }
         }
+    }
+}
+
+/** Shown above the composer while no API key is saved: without it every request fails with nothing on screen. */
+@Composable
+private fun NoKeyBanner(onOpen: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(16.dp)).background(cs.primary.copy(alpha = 0.10f)).padding(start = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Outlined.Key, null, Modifier.size(18.dp), tint = cs.primary)
+        Text("Add your API key to start", style = AppType.label, color = cs.onSurface, modifier = Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 12.dp))
+        TextButton(onClick = onOpen) { Text("Add key") }
     }
 }

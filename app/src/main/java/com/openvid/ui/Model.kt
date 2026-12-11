@@ -8,6 +8,8 @@ import androidx.lifecycle.viewModelScope
 import com.openvid.OpenVidApp
 import com.openvid.ai.core.*
 import com.openvid.ai.provider.AgentSettings
+import com.openvid.ai.provider.ProviderRequest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -115,9 +117,43 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun clearActivityHistory() { viewModelScope.launch { graph.repository.clearAll() } }
 
+    /** True when the selected provider has a key, i.e. a request can actually be made. Observable by the UI. */
+    var aiReady by mutableStateOf(
+        runCatching { graph.providers.get(graph.settings.snapshot().providerId).isConfigured() }.getOrDefault(false)
+    )
+        private set
+
+    private fun refreshAiReady() {
+        aiReady = runCatching { providers.get(settings.snapshot().providerId).isConfigured() }.getOrDefault(false)
+    }
+
     fun saveSettings(s: AgentSettings, newKey: String) {
         if (newKey.isNotBlank()) keys.put(s.providerId, newKey.trim())
-        settings.save(s)
+        // an empty model would build a URL with no model name and fail at the provider: keep the default
+        settings.save(s.copy(model = s.model.ifBlank { settings.modelFor(s.providerId) }))
+        refreshAiReady()
+    }
+
+    /**
+     * Sends one tiny real request with the current settings and reports exactly what happened, so a failing key,
+     * model or network shows its real error instead of an answer that never arrives.
+     */
+    suspend fun testConnection(s: AgentSettings, newKey: String): String {
+        if (newKey.isNotBlank()) keys.put(s.providerId, newKey.trim())
+        val provider = providers.get(s.providerId)
+        refreshAiReady()
+        if (!provider.isConfigured()) return "No API key saved for ${provider.displayName}."
+        val model = s.model.ifBlank { settings.modelFor(s.providerId) }
+        return runCatching {
+            val ev = provider.stream(
+                ProviderRequest(model, "", listOf(Turn(TurnRole.USER, listOf(Part.Text("Reply with the single word: ready")))), emptyList(), false, false, false)
+            ).first()
+            when (ev) {
+                is com.openvid.ai.provider.ProviderEvent.TextDelta -> "Connected. ${provider.displayName} / $model answered: \"${ev.text.take(40)}\""
+                is com.openvid.ai.provider.ProviderEvent.Failure -> "Failed: ${ev.error.message}"
+                else -> "Connected. ${provider.displayName} / $model replied."
+            }
+        }.getOrElse { "Failed: ${com.openvid.ai.provider.ErrorMapper.map(it).message}" }
     }
 
     private fun List<Message>.toTurns(): List<Turn> =
