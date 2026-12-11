@@ -8,13 +8,6 @@ import ai.antigem.data.androiddev.AndroidDevManager
 import ai.antigem.data.automation.AndroidAutomation
 import ai.antigem.data.clipboard.SafeClipboard
 import ai.antigem.data.local.LocalPtySession
-import ai.antigem.data.netcap.InterceptorLauncher
-import ai.antigem.data.netcap.NetcapCert
-import ai.antigem.data.netcap.NetcapCertTask
-import ai.antigem.data.netcap.NetcapFeature
-import ai.antigem.data.netcap.NetcapManager
-import ai.antigem.data.netcap.NetcapRootCapture
-import ai.antigem.data.netcap.NetcapVpnService
 import ai.antigem.data.preferences.AuthPreferences
 import ai.antigem.data.rea.ReaManager
 import ai.antigem.theme.AppColors
@@ -34,10 +27,6 @@ import ai.antigem.ui.components.pet.pack.PackInfo
 import ai.antigem.ui.components.pet.pack.PetPacks
 import ai.antigem.ui.components.pet.pack.PetStore
 import ai.antigem.ui.components.rememberPetPreviewController
-import ai.antigem.ui.netcap.CertMissingDialog
-import ai.antigem.ui.netcap.NetFloating
-import ai.antigem.ui.netcap.NetSettingsJump
-import ai.antigem.ui.netcap.certWarningNeeded
 import ai.antigem.ui.settings.search.SearchableSetting
 import ai.antigem.ui.settings.search.searchableSetting
 import androidx.compose.foundation.layout.Arrangement

@@ -282,11 +282,6 @@ class AndroidLocalBridgeServer private constructor() {
                         val (code, text) = ai.antigem.data.teams.mcp.TeamMcp.handleHttp(path, method, body)
                         sendResponse(out, code, "application/json", text)
                     }
-                    path == "/network" -> {
-                        val (code, type, text) = ai.antigem.data.netcap.NetcapManager.proxyMcp(ctx, method, body)
-                        if (code == 202 && text.isEmpty()) sendResponse(out, 202, "application/json", "")
-                        else sendResponse(out, code, type, text)
-                    }
                     path == "/api/health" -> {
                         val res = JSONObject().apply {
                             put("status", "ok")

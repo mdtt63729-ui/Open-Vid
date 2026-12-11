@@ -2586,7 +2586,7 @@ private fun AppearanceSubScreen(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 // Network only while the Network Interceptor is on (Settings → Network Interceptor)
-                val netcapOn by ai.antigem.data.netcap.NetcapFeature.active.collectAsState()
+                val netcapOn = false
                 val allAvailable = listOf("chat", "ide", "terminal", "browser", "notes", "files", "run", "private", "teams", "network")
                     .filter { it != "network" || netcapOn }
                 val currentItems = floatingSwitcherItems.filter { it != "network" || netcapOn }.toMutableList()
@@ -3932,7 +3932,7 @@ private fun McpSubScreen(
                 it.name == spec.serverName || (bridge.isDeveloperMcpName(spec.serverName) && bridge.isDeveloperMcpName(it.name))
             }
             // the Network Interceptor preset only while it is on (Settings → Network Interceptor)
-            val netcapOn by ai.antigem.data.netcap.NetcapFeature.active.collectAsState()
+            val netcapOn = false
             val presets = listOfNotNull(
                 // No spec: opens the picker for an installed plugin's own MCP
                 McpPreset(L.common.customPluginMcp, L.common.pickAnInstalledPlugin, Icons.Outlined.Extension, ClaudeTerracotta, null),
