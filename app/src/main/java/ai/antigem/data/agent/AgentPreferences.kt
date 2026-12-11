@@ -27,7 +27,7 @@ class AgentPreferences(context: Context) {
             AgentKind.entries.forEach { putBoolean(key(it), it in agents) }
             putBoolean(KEY_CHOSEN, true)
         }.apply()
-        _enabled.value = agents
+        _enabled.value = setOf(AgentKind.AGY)
         _hasChosen.value = true
     }
 
@@ -39,8 +39,11 @@ class AgentPreferences(context: Context) {
 
         private fun default(agent: AgentKind) = agent == AgentKind.AGY
 
-        private fun read(prefs: android.content.SharedPreferences): Set<AgentKind> =
-            AgentKind.entries.filter { prefs.getBoolean(key(it), default(it)) }.toSet().ifEmpty { setOf(AgentKind.AGY) }
+        /**
+         * Open-Vid is an Antigravity-only build: the other agents (Claude Code, OpenCode, Codex, DeepSeek Harness and
+         * the on-device models) are not part of it, so Antigravity is always the only enabled agent.
+         */
+        private fun read(prefs: android.content.SharedPreferences): Set<AgentKind> = setOf(AgentKind.AGY)
 
         /** The first-launch agent choice was made, read synchronously (the server does not start before it). */
         fun hasChosenSync(context: Context): Boolean =

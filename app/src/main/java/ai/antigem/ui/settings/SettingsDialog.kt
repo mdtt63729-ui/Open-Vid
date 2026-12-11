@@ -489,6 +489,17 @@ fun SettingsDialog(
             // Developer options and the pages in it only while they are on
             SettingsSection.DEVELOPER, SettingsSection.DIAGNOSTICS, SettingsSection.DEV_LOGS, SettingsSection.DEV_RUNTIME -> developerOn
             SettingsSection.DONATE -> ai.antigem.ui.donate.Donate.enabled
+            // Not part of Open-Vid: the other agents' pages, the reverse-engineering and Android-development tools
+            // (Network Interceptor, ADB, device automation, REA, Android Dev), teams, Jarvis, pets and PC control.
+            SettingsSection.PETS, SettingsSection.PET_EDIT, SettingsSection.PET_STORE,
+            SettingsSection.CONNECT_PC, SettingsSection.PROJECT_CHECKPOINTS, SettingsSection.GITHUB,
+            SettingsSection.ADB_CONNECT, SettingsSection.ANDROID_AUTOMATION, SettingsSection.ANDROID_DEV,
+            SettingsSection.NETWORK_INTERCEPTOR, SettingsSection.REA, SettingsSection.REA_GROUPS,
+            SettingsSection.TEAMS, SettingsSection.EGM,
+            SettingsSection.JARVIS, SettingsSection.JARVIS_AGENT, SettingsSection.JARVIS_PERSONALITY,
+            SettingsSection.JARVIS_SETUP, SettingsSection.JARVIS_WAKE, SettingsSection.JARVIS_LISTEN,
+            SettingsSection.JARVIS_VOICE, SettingsSection.JARVIS_TASKS, SettingsSection.JARVIS_APPROVALS,
+            SettingsSection.JARVIS_SCREEN, SettingsSection.JARVIS_CHAT -> false
             else -> true
         }
     }
@@ -1345,7 +1356,6 @@ private fun MainSettingsMenu(
                 row(SettingsSection.LANGUAGE, Icons.Outlined.Translate, c.accentTeal,
                     ai.antigem.i18n.LanguageManager.currentId.let { id -> ai.antigem.i18n.LanguageManager.languages.firstOrNull { it.id == id }?.name ?: if (id == ai.antigem.i18n.LanguageManager.ENGLISH) L.settings.dialog.english else id }),
                 row(SettingsSection.APPEARANCE, Icons.Outlined.Tune, c.accentAlt),
-                row(SettingsSection.PETS, Icons.Outlined.Pets, c.accentPink, petValue),
                 row(SettingsSection.HOME_SCREEN, Icons.Outlined.Widgets, c.accentTeal),
                 row(SettingsSection.FILE_PICKER, Icons.Outlined.FolderShared, c.warning, if (filePickerOn) L.common.on else L.common.off),
                 stemRow,
@@ -1355,8 +1365,7 @@ private fun MainSettingsMenu(
                         ai.antigem.data.preferences.AuthPreferences.currentRemoteMode -> L.common.server
                         ai.antigem.data.local.chroot.ChrootManager.isActiveNow() -> L.common.ubuntuChroot
                         else -> "AntiGem"
-                    } + if (serverColor == QuotaGreen) "" else " · $serverValue", serverColor),
-                pcRow
+                    } + if (serverColor == QuotaGreen) "" else " · $serverValue", serverColor)
             ),
             listOfNotNull(
                 row(SettingsSection.AGENTS, Icons.Outlined.SmartToy, MaterialTheme.colorScheme.primary, when {
@@ -1389,28 +1398,15 @@ private fun MainSettingsMenu(
                 if (dsh != null && dshOn) row(SettingsSection.DSH, Icons.Outlined.Terminal, ai.antigem.ui.components.DshAccent, dshState?.label,
                     if (dshState == ai.antigem.data.agent.dsh.DshState.READY) QuotaGreen else c.warning) else null,
                 if (localOn) row(SettingsSection.LOCAL, Icons.Outlined.Memory, ai.antigem.ui.components.LocalAccent) else null,
-                row(SettingsSection.TEAMS, Icons.Outlined.Groups, c.accentIndigo),
-                row(SettingsSection.JARVIS, Icons.Outlined.RecordVoiceOver, c.accentTeal, if (jarvisOn) L.common.on else L.common.off,
-                    if (jarvisOn) QuotaGreen else null)
             ),
             listOf(
                 row(SettingsSection.WEBVIEW_EXTENSIONS, Icons.Outlined.Extension, c.accentAlt),
-                row(SettingsSection.SLASH_COMMANDS, Icons.Outlined.Bolt, c.warning),
-                checkpointsRow
+                row(SettingsSection.SLASH_COMMANDS, Icons.Outlined.Bolt, c.warning)
             ),
             listOfNotNull(
                 row(SettingsSection.TERMINAL, Icons.Outlined.Terminal, c.accentIndigo,
                     if (useSshTerminal || ai.antigem.data.preferences.AuthPreferences.currentRemoteMode) "SSH" else L.settings.dialog.local),
-                githubRow,
-                deviceTools.adb,
-                deviceTools.automation,
-                row(SettingsSection.NETWORK_INTERCEPTOR, Icons.Outlined.NetworkCheck, c.accentTeal),
-                reaRow,
-                androidDevRow,
-                // Termux:API and X11, used by the Termux packages in the terminal; with the Ubuntu chroot only X11
-                // works (Termux Support is Termux-only there), so its row takes the place of the menu
-                if (chrootRunsPhone()) rememberX11Row(onNavigate)
-                else row(SettingsSection.TERMUX_SUPPORT, Icons.Outlined.Cable, c.accentIndigo),
+                row(SettingsSection.TERMUX_SUPPORT, Icons.Outlined.Cable, c.accentIndigo),
                 // Utilities only shows once it has something in it (its old items are rows of their own now)
                 if (utilityRows(onNavigate).isNotEmpty()) row(SettingsSection.UTILITIES, Icons.Outlined.Handyman, c.accentTeal) else null
             ),

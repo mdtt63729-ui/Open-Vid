@@ -2,11 +2,11 @@
 
 <img src="docs/readme/icon.svg" alt="AntiGem app icon" width="112">
 
-# AntiGem
+# Open-Vid
 
-*A gem that defies gravity. A full coding environment, light enough to carry in your pocket.*
+*An Antigravity-powered video editing workspace for Android.*
 
-**An AI coding workspace for Android: Antigravity, Claude Code, OpenCode, Codex and DeepSeek Harness agents, a real Linux terminal, a code editor and a browser the agent can control, all in one app.**
+**Open-Vid is a video editing app built on Antigravity: you describe the edit in chat and the agent does it with `ffmpeg` in the app's own Linux environment. It keeps the real Linux setup (minimal Termux bootstrap and the full environment), a working terminal and the video player. The other agents (Claude Code, OpenCode, Codex, DeepSeek Harness, on-device models) and the development tools (code editor/IDE, Network Interceptor, ADB, device automation, REA, Android Dev, teams, Jarvis, PC control) are not part of this build.**
 
 [![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://developer.android.com/jetpack/compose)
 [![Go](https://img.shields.io/badge/Bridge-Go-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev)
