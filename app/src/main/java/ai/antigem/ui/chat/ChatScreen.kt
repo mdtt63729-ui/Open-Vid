@@ -2511,16 +2511,16 @@ fun ChatScreen(
                         } else {
                             // right after the first setup: a one-time tip on this button (see MenuTipAnchor)
                             ai.antigem.ui.onboarding.MenuTipAnchor(enabled = !isInFloatingWindow && !showSettingsDialog, menuOpen = drawerState.isOpen) {
-                                IconButton(onClick = {
-                                    ai.antigem.ui.onboarding.FirstSetup.dismissMenuTip()
-                                    scope.launch { drawerState.open() }
-                                }) {
-                                    Icon(
-                                        imageVector = Icons.Default.Menu,
-                                        contentDescription = L.chat.screen.openDrawer,
-                                        tint = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
+                                // the three-line menu button of the Open-Vid chat UI: squashes under the finger and
+                                // tilts as the drawer opens (ui/premium/PremiumMotion.kt)
+                                ai.antigem.ui.premium.MenuBarsButton(
+                                    contentDescription = L.chat.screen.openDrawer,
+                                    open = drawerState.isOpen,
+                                    onClick = {
+                                        ai.antigem.ui.onboarding.FirstSetup.dismissMenuTip()
+                                        scope.launch { drawerState.open() }
+                                    }
+                                )
                             }
                         }
                     },

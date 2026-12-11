@@ -294,6 +294,11 @@ fun MessageBubble(
                     ModelTypingIndicator(modelId = modelId)
                 }
 
+                // the pulsing tail of the Open-Vid chat UI: drawn only, so it never re-lays out the bubble
+                if (message.isStreaming && message.content.isNotEmpty() && !hasActiveRunningTool) {
+                    ai.antigem.ui.premium.StreamingTail()
+                }
+
                 // Token Telemetry and Action Icons (Copy, Retry, Raw Payload, Artifacts)
                 if (!message.isStreaming && message.content.isNotEmpty()) {
                     Column(
