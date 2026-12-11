@@ -232,10 +232,6 @@ fun AgentsSettingsPage(
             Spacer(Modifier.height(12.dp))
             ai.antigem.ui.settings.AgentMemoryEntryRow(onClick = onOpenAgentMemory)
         }
-        if (onOpenEgm != null) {
-            Spacer(Modifier.height(12.dp))
-            ai.antigem.ui.settings.EgmEntryRow(onClick = onOpenEgm)
-        }
         Spacer(Modifier.height(12.dp))
         val vibrateOnDone by ai.antigem.data.agent.ChatCompletionMonitor.vibrate.collectAsState()
         val vibrateNeedsYou by ai.antigem.data.attention.AgentNotifier.vibrateNeedsYou.collectAsState()

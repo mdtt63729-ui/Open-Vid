@@ -1,5 +1,8 @@
 package ai.antigem.data.agent
 
+import ai.antigem.data.agent.claude.CrewSpawnFrame
+import ai.antigem.data.agent.codex.CodexChatBackend
+
 
 /**
  * A Teams member's setup for a chat shown on screen (docs/teams/PROGRESS.md § Phase 1 design notes). The screen's own
