@@ -50,14 +50,34 @@ object ErrorMapper {
     }
 
     private fun http(code: Int, body: String): AgentError {
-        val msg = runCatching { JSONObject(body).optJSONObject("error")?.optString("message") }.getOrNull()
-            ?.takeIf { it.isNotBlank() } ?: body.take(160)
+        val err = runCatching { JSONObject(body).optJSONObject("error") }.getOrNull()
+        val msg = err?.optString("message")?.takeIf { it.isNotBlank() } ?: body.take(200)
+        // A 429 is not always "you used too much": Google also sends RESOURCE_EXHAUSTED with "limit: 0" when the
+        // model is simply not enabled for this key's plan or region. Say which one it is, and show what was said.
+        val limitZero = body.contains("limit: 0", true) || body.contains("\"limit\":0") || body.contains("\"limit\": 0")
+        val quota = body.contains("quota", true) || body.contains("RESOURCE_EXHAUSTED", true)
+        val retry = Regex("\"retryDelay\"\\s*:\\s*\"([0-9.]+s)\"").find(body)?.groupValues?.getOrNull(1)
+        val said = msg.take(240)
         return when {
             code == 401 || code == 403 || (code == 400 && msg.contains("API key", true)) ->
-                AgentError(ErrorKind.AUTH_FAILED, "The API key was rejected. Check it in AI settings.", false)
-            code == 429 -> AgentError(ErrorKind.RATE_LIMITED, "Rate limit exceeded. Try again in a moment.", true)
+                AgentError(ErrorKind.AUTH_FAILED, "The API key was rejected. Check it in AI settings. Provider said: $said", false)
+            code == 429 && (limitZero || quota) ->
+                AgentError(
+                    ErrorKind.RATE_LIMITED,
+                    "This key has no quota for this model (limit: 0), so nothing was sent — you have not used anything. " +
+                        "Pick another model in AI settings (for example gemini-2.0-flash) or enable billing on the key's project." +
+                        (retry?.let { " Retry after $it." } ?: "") + " Provider said: $said",
+                    false
+                )
+            code == 429 ->
+                AgentError(ErrorKind.RATE_LIMITED, "The provider is rate limiting this key" +
+                    (retry?.let { " — retry after $it" } ?: "") + ". Provider said: $said", true)
+            code == 404 && msg.contains("model", true) ->
+                AgentError(ErrorKind.PROVIDER_ERROR, "This model is not available for this key. Choose another model in AI settings. Provider said: $said", false)
+            code == 400 && msg.contains("model", true) ->
+                AgentError(ErrorKind.PROVIDER_ERROR, "The model name was refused. Check the model in AI settings. Provider said: $said", false)
             code == 408 || code == 504 -> AgentError(ErrorKind.TIMEOUT, "The request timed out.", true)
-            else -> AgentError(ErrorKind.PROVIDER_ERROR, "Provider error ($code): ${msg.take(200)}", code >= 500)
+            else -> AgentError(ErrorKind.PROVIDER_ERROR, "Provider error ($code): $said", code >= 500)
         }
     }
 }
