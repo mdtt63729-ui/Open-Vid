@@ -1,3 +1,5 @@
+import java.io.File
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -10,7 +12,7 @@ val keystorePath: String? = System.getenv("KEYSTORE_FILE")
 val keystoreStorePassword: String? = System.getenv("KEY_STORE_PASSWORD")
 val keystoreAlias: String? = System.getenv("KEY_ALIAS")
 val keystoreKeyPassword: String? = System.getenv("KEY_PASSWORD")
-val hasSigning: Boolean = !keystorePath.isNullOrBlank() && java.io.File(keystorePath).exists() &&
+val hasSigning: Boolean = !keystorePath.isNullOrBlank() && File(keystorePath).exists() &&
     !keystoreStorePassword.isNullOrBlank() && !keystoreAlias.isNullOrBlank() && !keystoreKeyPassword.isNullOrBlank()
 
 android {
@@ -26,7 +28,7 @@ android {
     signingConfigs {
         if (hasSigning) {
             create("release") {
-                storeFile = java.io.File(keystorePath!!)
+                storeFile = File(keystorePath!!)
                 storePassword = keystoreStorePassword
                 keyAlias = keystoreAlias
                 keyPassword = keystoreKeyPassword
