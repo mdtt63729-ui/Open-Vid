@@ -160,7 +160,7 @@ private fun CircleButton(icon: androidx.compose.ui.graphics.vector.ImageVector, 
     Box(Modifier.size(48.dp).graphicsLayer { scaleX = s; scaleY = s }.clip(CircleShape)
         .background(MaterialTheme.colorScheme.surfaceContainerLowest)
         .clickable(src, null, onClickLabel = label, role = SemRole.Button, onClick = onClick), Alignment.Center) {
-        Icon(icon, label, Modifier.size(22.dp))
+        OpenVidIcon(icon, label, Modifier.size(22.dp))
     }
 }
 
@@ -213,7 +213,7 @@ private fun MessageList(chat: Chat, speaker: Speaker, vm: ChatViewModel, onLong:
             val scope = rememberCoroutineScope()
             Box(Modifier.size(44.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerLowest)
                 .clickable(onClickLabel = "Jump to latest") { scope.launch { follow = true; state.animateScrollToItem(msgs.lastIndex) } }, Alignment.Center) {
-                Icon(Icons.Filled.ArrowDownward, "Jump to latest", Modifier.size(20.dp))
+                OpenVidIcon(Icons.Filled.ArrowDownward, "Jump to latest", Modifier.size(20.dp))
             }
         }
     }
@@ -273,7 +273,7 @@ private fun AiMessage(m: Message, modifier: Modifier, speaker: Speaker, vm: Chat
             val cs = MaterialTheme.colorScheme
             Row(Modifier.padding(top = 8.dp).clip(RoundedCornerShape(14.dp)).background(cs.error.copy(alpha = 0.12f)).padding(start = 12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.ErrorOutline, null, Modifier.size(18.dp), tint = cs.error)
+                OpenVidIcon(Icons.Outlined.ErrorOutline, null, Modifier.size(18.dp), tint = cs.error)
                 Text(err.message, style = AppType.label, color = cs.error, modifier = Modifier.weight(1f, fill = false).padding(horizontal = 8.dp, vertical = 10.dp))
                 if (err.retryable) TextButton({ vm.retry(m.id) }) { Text("Retry") }
             }
@@ -301,7 +301,7 @@ private fun ActionIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, la
     Box(Modifier.size(44.dp).graphicsLayer { scaleX = s; scaleY = s }.clip(CircleShape)
         .clickable(src, ripple(), onClickLabel = label, role = SemRole.Button, onClick = onClick), Alignment.Center) {
         AnimatedContent(icon, transitionSpec = { (scaleIn(spring(0.5f, 500f)) + fadeIn(tween(120))) togetherWith (scaleOut(tween(90)) + fadeOut(tween(90))) }, label = "icon") {
-            Icon(it, label, Modifier.size(21.dp), tint = tint)
+            OpenVidIcon(it, label, Modifier.size(21.dp), tint = tint)
         }
     }
 }
@@ -312,7 +312,7 @@ private fun Thumb(a: Attach, size: Dp, modifier: Modifier = Modifier) {
     Box(modifier.size(size).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
         AsyncImage(a.uri, a.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         if (a.kind == Kind.Video) Box(Modifier.align(Alignment.Center).size(30.dp).background(Color.Black.copy(.55f), CircleShape), Alignment.Center) {
-            Icon(Icons.Filled.PlayArrow, null, Modifier.size(20.dp), tint = Color.White)
+            OpenVidIcon(Icons.Filled.PlayArrow, null, Modifier.size(20.dp), tint = Color.White)
         }
     }
 }
@@ -323,7 +323,7 @@ private fun FileCard(a: Attach, modifier: Modifier = Modifier) {
     Row(modifier.height(64.dp).clip(RoundedCornerShape(18.dp)).background(cs.surfaceContainerHigh).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.size(40.dp).background(cs.primaryContainer, RoundedCornerShape(12.dp)), Alignment.Center) {
-            Icon(Icons.Outlined.Description, null, tint = cs.primary)
+            OpenVidIcon(Icons.Outlined.Description, null, tint = cs.primary)
         }
         Text(a.name, style = AppType.label, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
@@ -346,9 +346,9 @@ private fun MenuRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label
     val c = if (color == Color.Unspecified) MaterialTheme.colorScheme.onSurface else color
     Row(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        if (!iconAtEnd) { Icon(icon, null, tint = c, modifier = Modifier.size(22.dp)); Spacer(Modifier.width(14.dp)) }
+        if (!iconAtEnd) { OpenVidIcon(icon, null, tint = c, modifier = Modifier.size(22.dp)); Spacer(Modifier.width(14.dp)) }
         Text(label, style = AppType.body, color = c, modifier = Modifier.weight(1f))
-        if (iconAtEnd) Icon(icon, null, tint = c, modifier = Modifier.size(22.dp))
+        if (iconAtEnd) OpenVidIcon(icon, null, tint = c, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -375,7 +375,7 @@ private fun Composer(
                             Box(Modifier.align(Alignment.TopEnd).offset(10.dp, (-10).dp).size(40.dp)
                                 .clickable(onClickLabel = "Remove ${a.name}") { onRemove(a) }, Alignment.Center) {
                                 Box(Modifier.size(22.dp).background(Color.Black.copy(.7f), CircleShape), Alignment.Center) {
-                                    Icon(Icons.Filled.Close, "Remove ${a.name}", Modifier.size(13.dp), tint = Color.White)
+                                    OpenVidIcon(Icons.Filled.Close, "Remove ${a.name}", Modifier.size(13.dp), tint = Color.White)
                                 }
                             }
                         }
@@ -391,7 +391,7 @@ private fun Composer(
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 val rot by animateFloatAsState(if (plusOpen) 135f else 0f, spring(0.6f, 450f), label = "plus")
                 Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = "Attach", onClick = onPlus), Alignment.Center) {
-                    Icon(Icons.Outlined.Add, "Attach files", Modifier.size(26.dp).graphicsLayer { rotationZ = rot })
+                    OpenVidIcon(Icons.Outlined.Add, "Attach files", Modifier.size(26.dp).graphicsLayer { rotationZ = rot })
                 }
                 Spacer(Modifier.weight(1f))
                 SendButton(text.isNotBlank() || atts.isNotEmpty(), streaming, onSend, onStop)
@@ -415,7 +415,7 @@ private fun SendButton(enabled: Boolean, streaming: Boolean, onSend: () -> Unit,
         AnimatedContent(streaming, label = "morph",
             transitionSpec = { (scaleIn(spring(0.5f, Spring.StiffnessMedium)) + fadeIn(tween(120))) togetherWith (scaleOut(tween(100)) + fadeOut(tween(100))) }) { st ->
             if (st) Box(Modifier.size(14.dp).background(fg, RoundedCornerShape(3.dp)))
-            else Icon(Icons.Filled.ArrowUpward, "Send", tint = fg)
+            else OpenVidIcon(Icons.Filled.ArrowUpward, "Send", tint = fg)
         }
     }
 }
@@ -470,7 +470,7 @@ private fun DrawerContent(vm: ChatViewModel, dark: Boolean, onToggle: () -> Unit
             }
             Row(Modifier.fillMaxWidth().height(52.dp).clip(CircleShape).background(cs.surfaceContainerLow)
                 .clickable { vm.newChat(); onClose() }.padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Edit, null, Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("New chat", style = AppType.body)
+                OpenVidIcon(Icons.Outlined.Edit, null, Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("New chat", style = AppType.body)
             }
             Text("Recent", style = AppType.label, color = cs.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp, top = 24.dp, bottom = 8.dp))
             LazyColumn(Modifier.weight(1f)) {
@@ -483,10 +483,10 @@ private fun DrawerContent(vm: ChatViewModel, dark: Boolean, onToggle: () -> Unit
                 }
             }
             Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onSettings).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Settings, null); Text("AI settings", style = AppType.body, modifier = Modifier.padding(start = 14.dp))
+                OpenVidIcon(Icons.Outlined.Settings, null); Text("AI settings", style = AppType.body, modifier = Modifier.padding(start = 14.dp))
             }
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(if (dark) Icons.Outlined.DarkMode else Icons.Outlined.LightMode, null, Modifier.padding(start = 8.dp))
+                OpenVidIcon(if (dark) Icons.Outlined.DarkMode else Icons.Outlined.LightMode, null, Modifier.padding(start = 8.dp))
                 Text(if (dark) "Dark mode" else "Light mode", style = AppType.body, modifier = Modifier.weight(1f).padding(start = 14.dp))
                 Switch(dark, { onToggle() })
             }
@@ -503,7 +503,7 @@ private fun NoKeyBanner(onOpen: () -> Unit) {
             .clip(RoundedCornerShape(16.dp)).background(cs.primary.copy(alpha = 0.10f)).padding(start = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(Icons.Outlined.Key, null, Modifier.size(18.dp), tint = cs.primary)
+        OpenVidIcon(Icons.Outlined.Key, null, Modifier.size(18.dp), tint = cs.primary)
         Text("Add your API key to start", style = AppType.label, color = cs.onSurface, modifier = Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 12.dp))
         TextButton(onClick = onOpen) { Text("Add key") }
     }

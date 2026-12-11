@@ -14,7 +14,7 @@ import java.io.IOException
 class AttachmentReader(private val ctx: Context) {
     data class Result(val parts: List<Part>, val read: Int, val failures: List<String>)
 
-    suspend fun read(items: List<AttachmentRef>, inlineMedia: Boolean, toolForLargeText: Boolean): Result = withContext(Dispatchers.IO) {
+    suspend fun read(items: List<AttachmentRef>, inlineMedia: Boolean, toolForLargeText: Boolean, inlineMimeTypes: Set<String> = emptySet()): Result = withContext(Dispatchers.IO) {
         val parts = mutableListOf<Part>(); val fails = mutableListOf<String>(); var ok = 0
         for (a in items) {
             ensureActive()
@@ -30,7 +30,7 @@ class AttachmentReader(private val ctx: Context) {
                         }
                         ok++
                     }
-                    inlineMedia && (mime.startsWith("image/") || mime.startsWith("video/") || mime.startsWith("audio/") || mime == "application/pdf") -> {
+                    inlineMedia && inlineMimeTypes.any { allowed -> allowed.endsWith("/*") && mime.startsWith(allowed.removeSuffix("*")) || allowed.equals(mime, ignoreCase = true) } -> {
                         val bytes = readBytes(a.uri, MAX_INLINE_BYTES)
                         if (bytes == null) fails += "${a.name}: larger than ${MAX_INLINE_BYTES / 1_000_000} MB"
                         else { parts += Part.Text("[Attachment: ${a.name}]"); parts += Part.Inline(mime, Base64.encodeToString(bytes, Base64.NO_WRAP)); ok++ }

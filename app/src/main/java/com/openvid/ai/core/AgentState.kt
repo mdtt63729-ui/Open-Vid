@@ -35,7 +35,7 @@ sealed interface Part {
     data class Text(val text: String) : Part
     data class Inline(val mimeType: String, val base64: String) : Part
     data class FunctionCall(val name: String, val argsJson: String, val signature: String? = null, val id: String? = null) : Part
-    data class FunctionResponse(val name: String, val responseJson: String) : Part
+    data class FunctionResponse(val name: String, val responseJson: String, val callId: String? = null) : Part
 }
 data class Turn(val role: TurnRole, val parts: List<Part>)
 

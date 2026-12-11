@@ -86,7 +86,7 @@ class LocalAgentEngine(
             val userParts = mutableListOf<Part>(Part.Text(input.userText.ifBlank { "(See the attached files.)" }))
             if (hasAtt) {
                 bus.started(rid, readId)
-                val r = attachments.read(input.attachments, cap.inlineMedia, specs.any { it.name == "read_file" })
+                val r = attachments.read(input.attachments, cap.inlineMedia, specs.any { it.name == "read_file" }, cap.inlineMimeTypes)
                 userParts += r.parts
                 when {
                     r.failures.isEmpty() -> bus.completed(rid, readId, "${r.read} attachment(s) read")

@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose { }
             }
-            OpenVidTheme(dark, cfg.dynamicColor) { ChatScreen(vm, dark) { override = !dark } }
+            OpenVidTheme(dark, cfg.dynamicColor, cfg.colorfulIcons) { ChatScreen(vm, dark) { override = !dark } }
         }
     }
 }

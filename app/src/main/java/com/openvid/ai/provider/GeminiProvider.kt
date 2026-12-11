@@ -9,7 +9,7 @@ import org.json.JSONObject
 class GeminiProvider(private val apiKey: () -> String?, private val http: StreamingHandler = StreamingHandler()) : AIProvider {
     override val id = "gemini"
     override val displayName = "Gemini"
-    override val capabilities = ProviderCapabilities(streaming = true, toolCalling = true, webSearch = true, thoughtSummaries = true, inlineMedia = true, codeExecution = true)
+    override val capabilities = ProviderCapabilities(streaming = true, toolCalling = true, webSearch = true, thoughtSummaries = true, inlineMedia = true, codeExecution = true, inlineMimeTypes = setOf("image/*", "video/*", "audio/*", "application/pdf"))
     override fun isConfigured() = !apiKey().isNullOrBlank()
 
     override fun stream(request: ProviderRequest): Flow<ProviderEvent> {
@@ -32,7 +32,7 @@ class GeminiProvider(private val apiKey: () -> String?, private val http: Stream
         // Gemini does not allow Google Search grounding together with function declarations on every model, so they're exclusive here.
         val toolArr = JSONArray()
         if (r.enableWebSearch) toolArr.put(JSONObject().put("google_search", JSONObject()))
-        if (r.enableCodeExecution) toolArr.put(JSONObject().put("code_execution", JSONObject()))
+        else if (r.enableCodeExecution) toolArr.put(JSONObject().put("code_execution", JSONObject()))
         if (toolArr.length() == 0 && r.tools.isNotEmpty()) toolArr.put(JSONObject().put("functionDeclarations", JSONArray().also { a ->
             r.tools.forEach { a.put(JSONObject().put("name", it.name).put("description", it.description).put("parameters", JSONObject(it.parametersJson))) }
         }))
@@ -46,6 +46,7 @@ class GeminiProvider(private val apiKey: () -> String?, private val http: Stream
         is Part.FunctionCall -> JSONObject().put("functionCall", JSONObject().put("name", p.name).put("args", JSONObject(p.argsJson)))
             .also { o -> p.signature?.let { o.put("thoughtSignature", it) } }
         is Part.FunctionResponse -> JSONObject().put("functionResponse", JSONObject().put("name", p.name).put("response", JSONObject(p.responseJson)))
+            .also { o -> p.callId?.let { o.getJSONObject("functionResponse").put("id", it) } }
     }
 
     private class Parser {

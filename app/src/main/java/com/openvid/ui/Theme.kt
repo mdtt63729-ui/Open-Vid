@@ -2,7 +2,7 @@ package com.openvid.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -48,10 +48,45 @@ object AppType {
 }
 
 @Composable
-fun OpenVidTheme(dark: Boolean, dynamic: Boolean = false, content: @Composable () -> Unit) {
+fun OpenVidTheme(dark: Boolean, dynamic: Boolean = false, colorfulIcons: Boolean = true, content: @Composable () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val cs = if (dynamic && android.os.Build.VERSION.SDK_INT >= 31) { if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx) } else if (dark) Dark else Light
-    MaterialTheme(colorScheme = cs) {
+    CompositionLocalProvider(LocalIconDarkTheme provides dark, LocalColorfulIcons provides colorfulIcons) {
+      MaterialTheme(colorScheme = cs) {
         Surface(Modifier.fillMaxSize(), color = cs.background, contentColor = cs.onBackground, content = content)
+      }
+    }
+}
+
+/** Global icon appearance. Colorful is the default; Legacy is theme-aware monochrome. */
+val LocalColorfulIcons = androidx.compose.runtime.staticCompositionLocalOf { true }
+val LocalIconDarkTheme = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+@Composable
+fun OpenVidIcon(
+    imageVector: androidx.compose.ui.graphics.vector.ImageVector,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified,
+) {
+    val colorful = LocalColorfulIcons.current
+    val dark = LocalIconDarkTheme.current
+    val resolvedTint = if (!colorful) {
+        if (dark) Color.White else Color.Black
+    } else if (tint != Color.Unspecified) tint else colorfulIconTint(imageVector.name)
+    Icon(imageVector = imageVector, contentDescription = contentDescription, modifier = modifier, tint = resolvedTint)
+}
+
+private fun colorfulIconTint(name: String): Color {
+    val key = name.lowercase()
+    return when {
+        listOf("search", "visibility", "eye", "arrow", "play", "volume").any(key::contains) -> Color(0xFF2878D0)
+        listOf("edit", "write", "pencil", "description", "file", "copy").any(key::contains) -> Color(0xFF168B83)
+        listOf("check", "done", "thumbup", "add", "send").any(key::contains) -> Color(0xFF269B62)
+        listOf("delete", "error", "close", "cancel", "thumbdown").any(key::contains) -> Color(0xFFD45151)
+        listOf("settings", "tune", "build", "terminal", "calculate").any(key::contains) -> Color(0xFFB77A22)
+        listOf("light", "autoawesome", "sparkle", "star").any(key::contains) -> Color(0xFF9165D8)
+        listOf("menu", "keyboard", "expand", "arrowdown", "arrowup").any(key::contains) -> Color(0xFF64748B)
+        else -> Color(0xFF477CCB)
     }
 }

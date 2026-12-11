@@ -6,7 +6,7 @@ import org.json.JSONObject
 import java.io.IOException
 import java.net.*
 
-data class ProviderCapabilities(val streaming: Boolean, val toolCalling: Boolean, val webSearch: Boolean, val thoughtSummaries: Boolean, val inlineMedia: Boolean, val codeExecution: Boolean = false)
+data class ProviderCapabilities(val streaming: Boolean, val toolCalling: Boolean, val webSearch: Boolean, val thoughtSummaries: Boolean, val inlineMedia: Boolean, val codeExecution: Boolean = false, val inlineMimeTypes: Set<String> = emptySet())
 data class ToolSpec(val name: String, val description: String, val parametersJson: String)
 data class ProviderRequest(
     val model: String, val systemPrompt: String, val turns: List<Turn>, val tools: List<ToolSpec>,

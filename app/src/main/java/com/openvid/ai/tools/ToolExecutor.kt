@@ -37,21 +37,21 @@ class ToolExecutor(private val registry: ToolRegistry) {
         if (tool == null || !tool.isAvailable(ctx)) {
             val err = AgentError(ErrorKind.TOOL_FAILED, "The requested tool \"${call.name}\" is not available.", false)
             bus.toolFailed(rid, activityId, ActivityType.TOOL_EXECUTION, "Tool unavailable", err, mapOf("tool" to call.name))
-            return resp(call.name, "error", err.message)
+            return resp(call.name, "error", err.message, call.id)
         }
         bus.toolStarted(rid, activityId, tool.activityType, tool.title, tool.describe(args), mapOf("tool" to tool.spec.name, "purpose" to tool.spec.description))
         return try {
             val r = withTimeout(tool.timeoutMs) { tool.execute(args, ctx) }
             bus.toolCompleted(rid, activityId, r.summary)
-            resp(call.name, "result", r.output)
+            resp(call.name, "result", r.output, call.id)
         } catch (e: TimeoutCancellationException) {
             val err = AgentError(ErrorKind.TOOL_FAILED, "${tool.title} timed out.", true)
-            bus.toolFailed(rid, activityId, tool.activityType, tool.title, err); resp(call.name, "error", err.message)
+            bus.toolFailed(rid, activityId, tool.activityType, tool.title, err); resp(call.name, "error", err.message, call.id)
         } catch (e: CancellationException) { throw e
         } catch (e: Exception) {
             val err = AgentError(ErrorKind.TOOL_FAILED, (e.message ?: "Tool failed").take(200), false)
-            bus.toolFailed(rid, activityId, tool.activityType, tool.title, err); resp(call.name, "error", err.message)
+            bus.toolFailed(rid, activityId, tool.activityType, tool.title, err); resp(call.name, "error", err.message, call.id)
         }
     }
-    private fun resp(name: String, k: String, v: String) = Part.FunctionResponse(name, JSONObject().put(k, v).toString())
+    private fun resp(name: String, k: String, v: String, callId: String?) = Part.FunctionResponse(name, JSONObject().put(k, v).toString(), callId)
 }

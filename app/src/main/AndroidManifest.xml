@@ -6,8 +6,9 @@
     <application
         android:name=".OpenVidApp"
         android:allowBackup="false"
-        android:icon="@drawable/ic_launcher"
-        android:label="Open-Vid"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="OpenVid"
         android:supportsRtl="true"
         android:theme="@style/Theme.OpenVid">
         <activity

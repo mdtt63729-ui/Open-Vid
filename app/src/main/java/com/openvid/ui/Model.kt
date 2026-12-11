@@ -140,18 +140,25 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
      */
     suspend fun testConnection(s: AgentSettings, newKey: String): String {
         if (newKey.isNotBlank()) keys.put(s.providerId, newKey.trim())
-        val provider = providers.get(s.providerId)
-        refreshAiReady()
-        if (!provider.isConfigured()) return "No API key saved for ${provider.displayName}."
         val model = s.model.ifBlank { settings.modelFor(s.providerId) }
+        val provider = if (s.providerId == "openai_compat") {
+            com.openvid.ai.provider.OpenAICompatibleProvider(
+                apiKey = { newKey.trim().takeIf { it.isNotBlank() } ?: keys.get(s.providerId) },
+                baseUrl = { s.baseUrl },
+            )
+        } else providers.get(s.providerId)
+        if (!provider.isConfigured()) return "No API key saved for ${provider.displayName}."
         return runCatching {
-            val ev = provider.stream(
+            val events = provider.stream(
                 ProviderRequest(model, "", listOf(Turn(TurnRole.USER, listOf(Part.Text("Reply with the single word: ready")))), emptyList(), false, false, false)
-            ).first()
-            when (ev) {
-                is com.openvid.ai.provider.ProviderEvent.TextDelta -> "Connected. ${provider.displayName} / $model answered: \"${ev.text.take(40)}\""
-                is com.openvid.ai.provider.ProviderEvent.Failure -> "Failed: ${ev.error.message}"
-                else -> "Connected. ${provider.displayName} / $model replied."
+            ).toList()
+            val failure = events.filterIsInstance<com.openvid.ai.provider.ProviderEvent.Failure>().firstOrNull()
+            if (failure != null) "Failed: ${failure.error.message}"
+            else {
+                val answer = events.filterIsInstance<com.openvid.ai.provider.ProviderEvent.TextDelta>().joinToString("") { it.text }
+                if (answer.isNotBlank()) "Connected. ${provider.displayName} / $model answered: \"${answer.take(80)}\""
+                else if (events.any { it is com.openvid.ai.provider.ProviderEvent.Finished }) "Connected. ${provider.displayName} / $model replied."
+                else "Failed: The server closed the stream without a response. Check the model ID and API endpoint."
             }
         }.getOrElse { "Failed: ${com.openvid.ai.provider.ErrorMapper.map(it).message}" }
     }
