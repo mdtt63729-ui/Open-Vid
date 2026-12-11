@@ -4,9 +4,7 @@ import ai.antigem.R
 import ai.antigem.data.homescreen.HomeIcons
 import ai.antigem.data.homescreen.ShortcutIconPicker
 import ai.antigem.data.homescreen.ShortcutIcons
-import ai.antigem.data.jarvis.JarvisAvatar
 import ai.antigem.i18n.L
-import ai.antigem.ui.jarvis.AvatarCropDialog
 import android.content.Context
 import android.graphics.Bitmap
 import android.widget.Toast

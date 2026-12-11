@@ -2,9 +2,7 @@ package ai.antigem.data.memory
 
 import android.util.Log
 import ai.antigem.data.agent.ChatCompletionMonitor
-import ai.antigem.data.checkpoint.ProjectCheckpoints
 import ai.antigem.data.files.AttachedFiles
-import ai.antigem.data.jarvis.JarvisPreferences
 import ai.antigem.data.remote.AgyHubClient
 import ai.antigem.data.remote.PromptExpansion
 import ai.antigem.domain.model.AgentKind

@@ -61,7 +61,6 @@ import ai.antigem.data.skills.RepoSkillsInspectResponse
 import ai.antigem.domain.model.AgentKind
 import ai.antigem.theme.QuotaAmber
 import ai.antigem.theme.QuotaRed
-import ai.antigem.ui.claude.ClaudeCard
 import ai.antigem.ui.components.AppToastHelper
 import ai.antigem.ui.components.ChatToastType
 import ai.antigem.ui.components.mergedIntoRow

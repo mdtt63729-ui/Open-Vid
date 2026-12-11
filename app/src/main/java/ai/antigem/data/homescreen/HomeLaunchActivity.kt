@@ -7,10 +7,8 @@ import android.util.Log
 import android.widget.Toast
 import ai.antigem.MainActivity
 import ai.antigem.TerminalActivity
-import ai.antigem.data.jarvis.JarvisLauncher
 import ai.antigem.data.security.AppIntentKey
 import ai.antigem.i18n.L
-import ai.antigem.data.jarvis.JarvisTalkActivity
 import ai.antigem.data.voice.VoiceCallLaunchActivity
 import ai.antigem.data.voice.VoiceCallLauncher
 import ai.antigem.ui.bubble.FloatingChatActivity

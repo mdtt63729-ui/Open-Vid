@@ -589,7 +589,7 @@ internal fun ServersSubScreen(
                         confirmNewPhoneKey = false
                         ai.antigem.data.remote.LocalServerAuth.rotate(context)
                         // what the app hands the key to itself follows; the agents' MCP servers are left for the user to add again
-                        coroutineScope.launch(Dispatchers.IO) { runCatching { ai.antigem.data.adb.DeviceAccess.ensureTerminalCommands(context) } }
+                        coroutineScope.launch(Dispatchers.IO) { }
                         ai.antigem.ui.browser.BrowserExtensionManager.instance.restartHost()
                         Toast.makeText(context, L.settings.serversSettings.newKeyMadeRemoveTheAntigem, Toast.LENGTH_LONG).show()
                     },

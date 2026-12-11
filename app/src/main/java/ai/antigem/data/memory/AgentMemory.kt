@@ -2,7 +2,6 @@ package ai.antigem.data.memory
 
 import android.content.Context
 import android.content.SharedPreferences
-import ai.antigem.data.checkpoint.ProjectCheckpoints
 import ai.antigem.data.preferences.AuthPreferences
 import ai.antigem.domain.model.AgentKind
 import kotlinx.coroutines.flow.MutableStateFlow

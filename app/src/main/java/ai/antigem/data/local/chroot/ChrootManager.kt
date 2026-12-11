@@ -657,7 +657,6 @@ object ChrootManager {
     fun reopenApp(context: Context) {
         prefs(context).edit().commit()
         AuthPreferences(context).flushSync()
-        ai.antigem.data.pc.PcConnect.reopen(context)
     }
 
     suspend fun writeMeta(context: Context, root: String, name: String, content: String): SuResult =

@@ -2,7 +2,6 @@ package ai.antigem
 
 import android.app.Application
 import android.content.Context
-import ai.antigem.data.adb.AdbConnectManager
 import ai.antigem.data.updater.PluginUpdateCheckWorker
 import ai.antigem.data.updater.UpdateCheckWorker
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -113,7 +112,6 @@ class AntiGemApplication : Application(), coil.ImageLoaderFactory, androidx.work
         ai.antigem.theme.ThemeTerminal.init(this)
         // picture pets (pet packs): the list loads in the background; power state for their still frames
         ai.antigem.ui.components.pet.pack.PetPacks.init(this)
-        ai.antigem.ui.components.pet.pack.PetStore.init(this)
         ai.antigem.ui.components.pet.pack.PackPower.start(this)
         // the app language (Settings → Language), from its cache, before the first screen draws
         ai.antigem.i18n.LanguageManager.init(this)

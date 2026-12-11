@@ -35,8 +35,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import ai.antigem.theme.ClaudeTerracotta
-import ai.antigem.ui.ide.IdeExecutionRequest
-import ai.antigem.ui.ide.IdeExecutionRunnerSheet
 import ai.antigem.i18n.L
 
 /**

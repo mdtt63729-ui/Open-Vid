@@ -25,7 +25,6 @@ import ai.antigem.ui.chat.ChatScreen
 import ai.antigem.ui.browser.BrowserScreen
 import ai.antigem.ui.chat.ChatViewModel
 import ai.antigem.ui.chat.ChatViewModelHolder
-import ai.antigem.ui.ide.IdeScreen
 import ai.antigem.ui.components.pageSnapshotSource
 import ai.antigem.ui.components.hiddenWhileOffscreen
 import ai.antigem.i18n.L
@@ -119,7 +118,6 @@ class MainActivity : ComponentActivity() {
         ai.antigem.ui.onboarding.FirstSetup.init(this)
         ai.antigem.data.context.GlobalContext.init(this)
         ai.antigem.data.memory.AgentMemory.init(this)
-        ai.antigem.data.egm.EgmManager.init(this)
         ai.antigem.data.remote.inspector.NetworkInspectorManager.isEnabled =
             chatViewModel.authPreferences.getNetworkInspectorEnabledSync()
         ai.antigem.data.remote.inspector.NetworkInspectorManager.isFloatingBubbleEnabled =

@@ -35,7 +35,6 @@ import ai.antigem.ui.chat.ChatScreen
 import ai.antigem.ui.chat.ChatViewModel
 import ai.antigem.ui.chat.ChatViewModelHolder
 import ai.antigem.ui.components.LocalTerminalContent
-import ai.antigem.ui.ide.IdeScreen
 
 class FloatingChatActivity : SafeComponentActivity() {
 

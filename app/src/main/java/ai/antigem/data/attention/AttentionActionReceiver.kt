@@ -35,10 +35,6 @@ class AttentionActionReceiver : BroadcastReceiver() {
         if (intent.action == ACTION_TEAM_REPLY) {
             val teamChat = intent.getStringExtra(EXTRA_CHAT) ?: return
             val text = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(KEY_REPLY)?.toString()?.trim()
-            if (!text.isNullOrEmpty() && ai.antigem.data.teams.TeamCore.attached) {
-                ai.antigem.data.teams.chats.ChatEngine.postUser(teamChat, text)
-                ai.antigem.data.teams.attention.TeamNotifier.clear(teamChat)
-            }
             return
         }
         val chatId = intent.getStringExtra(EXTRA_CHAT) ?: return

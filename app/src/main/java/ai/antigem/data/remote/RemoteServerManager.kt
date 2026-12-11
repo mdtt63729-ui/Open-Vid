@@ -80,7 +80,7 @@ object RemoteServerManager {
     private suspend fun target(context: Context): Target? {
         // Connect to PC: the paired PC at the address that answers now, logged in with this phone's key
         AuthPreferences.pcOverride?.let { pc ->
-            val host = ai.antigem.data.pc.PcConnect.prepareConnect() ?: pc.host
+            val host = pc.host
             return Target(host, pc.sshPort, pc.user, "")
         }
         val prefs = AuthPreferences(context)
@@ -149,7 +149,6 @@ object RemoteServerManager {
         val s = SshSessionFactory.open(t.host, t.port, t.user, t.pass, connectTimeoutMs = 12_000, keepAliveMs = 20_000)
         control = s
         // a paired PC: its bridge token may have changed since (read over this login)
-        if (AuthPreferences.pcOverride != null) ai.antigem.data.pc.PcConnect.afterConnect(s)
         _ssh.value = SshState(true, L.remote.serverManager.connectedToValue(AuthPreferences.pcOverride?.pcName ?: "${t.user}@${t.host}"))
         AdbTunnel.onNewSession()
         syncTunnels(s)

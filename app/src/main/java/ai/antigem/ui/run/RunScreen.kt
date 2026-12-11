@@ -49,8 +49,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import ai.antigem.data.daemon.IdeDaemonManager
-import ai.antigem.data.ide.RunConfigManager
-import ai.antigem.data.ide.RunConfiguration
 import ai.antigem.data.preferences.AuthPreferences
 import ai.antigem.data.run.RunEntry
 import ai.antigem.data.run.RunManager

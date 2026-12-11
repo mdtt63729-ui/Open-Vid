@@ -21,9 +21,6 @@ import android.view.KeyEvent
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
-import ai.antigem.data.adb.DeviceAccess
-import ai.antigem.data.vscreen.VScreen
-import ai.antigem.data.vscreen.VScreenNotice
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject

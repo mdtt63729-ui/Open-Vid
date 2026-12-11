@@ -12,7 +12,6 @@ import ai.antigem.data.local.TermuxRelocation
 import ai.antigem.data.local.chroot.ChrootInstall
 import ai.antigem.data.local.chroot.ChrootManager
 import ai.antigem.data.local.chroot.ChrootSetup
-import ai.antigem.data.rea.ReaManager
 import ai.antigem.ui.browser.BrowserExtensionManager
 import ai.antigem.ui.browser.PluginRepositories
 import kotlinx.coroutines.CoroutineScope

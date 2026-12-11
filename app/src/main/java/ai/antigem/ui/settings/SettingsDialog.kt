@@ -798,19 +798,7 @@ fun SettingsDialog(
 
                     SettingsSection.LANGUAGE -> LanguageScreen(onOpenTexts = { languageTextsId = it; currentSection = SettingsSection.LANGUAGE_TEXTS })
                     SettingsSection.LANGUAGE_TEXTS -> LanguageTextsScreen(languageTextsId, onOpen = { languageTextsId = it })
-                    SettingsSection.PETS -> PetsSettingsScreen(
-                        onEditPet = { petEditId = it.id; currentSection = SettingsSection.PET_EDIT },
-                        onEditPack = { petEditId = "pack:$it"; currentSection = SettingsSection.PET_EDIT },
-                        onCloseSettings = onDismiss,
-                        onOpenStore = { currentSection = SettingsSection.PET_STORE },
-                        listState = petsList
-                    )
-                    SettingsSection.PET_STORE -> PetStoreScreen()
-                    SettingsSection.PET_EDIT -> if (petEditId.startsWith("pack:")) {
-                        PackEditScreen(petEditId.removePrefix("pack:"), onGone = { currentSection = SettingsSection.PETS })
-                    } else {
-                        PetEditScreen(ai.antigem.ui.components.pet.PetKind.of(petEditId))
-                    }
+                    SettingsSection.PETS, SettingsSection.PET_STORE, SettingsSection.PET_EDIT -> Unit
 
                     SettingsSection.THEMES -> ThemesSubScreen(
                         themeMode = themeMode,
@@ -1012,7 +1000,7 @@ fun SettingsDialog(
                         onOpenEgm = { currentSection = SettingsSection.EGM }
                     )
                     SettingsSection.GLOBAL_CONTEXT -> GlobalContextScreen()
-                    SettingsSection.EGM -> EgmScreen(cardBg = cardBg, cardBorder = cardBorder)
+                    SettingsSection.EGM -> Unit
                     SettingsSection.AGENT_MEMORY -> AgentMemoryScreen(onOpenHistory = { currentSection = SettingsSection.AGENT_HISTORY })
                     SettingsSection.AGENT_HISTORY -> AgentHistoryScreen()
                     SettingsSection.STEM_RENDERING -> StemRenderingScreen()
@@ -1138,19 +1126,11 @@ fun SettingsDialog(
                             onDismiss()
                         }
                     )
-                    SettingsSection.ADB_CONNECT -> AdbConnectScreen(
-                        cardBg = cardBg,
-                        cardBorder = cardBorder
-                    )
-                    SettingsSection.ANDROID_AUTOMATION -> AndroidAutomationScreen(
-                        cardBg = cardBg,
-                        cardBorder = cardBorder,
-                        onOpenAdbConnect = { currentSection = SettingsSection.ADB_CONNECT }
-                    )
-                    SettingsSection.NETWORK_INTERCEPTOR -> NetcapSettingsScreen(
-                        cardBg = cardBg,
-                        cardBorder = cardBorder
-                    )
+                    // Not part of Open-Vid: the Android-development, reverse-engineering and device-control pages
+                    SettingsSection.ADB_CONNECT, SettingsSection.ANDROID_AUTOMATION,
+                    SettingsSection.NETWORK_INTERCEPTOR, SettingsSection.X11_DESKTOP,
+                    SettingsSection.REA, SettingsSection.ANDROID_DEV,
+                    SettingsSection.REA_GROUPS -> Unit
                     SettingsSection.TERMUX_SUPPORT -> TermuxSupportMenu(
                         cardBg = cardBg,
                         onNavigate = { currentSection = it }
@@ -1158,29 +1138,6 @@ fun SettingsDialog(
                     SettingsSection.TERMUX_API -> TermuxApiSubScreen(
                         cardBg = cardBg,
                         cardBorder = cardBorder
-                    )
-                    SettingsSection.X11_DESKTOP -> X11DesktopScreen(
-                        cardBg = cardBg,
-                        cardBorder = cardBorder,
-                        onOpenAdbConnect = { currentSection = SettingsSection.ADB_CONNECT }
-                    )
-                    SettingsSection.REA -> ReaScreen(
-                        cardBg = cardBg,
-                        cardBorder = cardBorder,
-                        onOpenGroups = { currentSection = SettingsSection.REA_GROUPS },
-                        onOpenAdbConnect = { currentSection = SettingsSection.ADB_CONNECT },
-                        onOpenPlugins = { currentSection = SettingsSection.WEBVIEW_EXTENSIONS }
-                    )
-                    SettingsSection.ANDROID_DEV -> AndroidDevScreen(
-                        cardBg = cardBg,
-                        cardBorder = cardBorder,
-                        onOpenAdbConnect = { currentSection = SettingsSection.ADB_CONNECT },
-                        onOpenPlugins = { currentSection = SettingsSection.WEBVIEW_EXTENSIONS }
-                    )
-                    SettingsSection.REA_GROUPS -> ReaGroupsScreen(
-                        cardBg = cardBg,
-                        cardBorder = cardBorder,
-                        onOpenRea = { currentSection = SettingsSection.REA }
                     )
                     SettingsSection.ABOUT -> AboutSubScreen(
                         cardBg = cardBg,
@@ -1344,7 +1301,6 @@ private fun MainSettingsMenu(
     val petPrefs = remember(petContext) { ai.antigem.data.preferences.AuthPreferences(petContext) }
     val petOn by petPrefs.isGemmyEnabled.collectAsState(initial = true)
     val petJson by petPrefs.petSettingsJson.collectAsState(initial = "")
-    val petValue = if (!petOn) L.common.off else ai.antigem.ui.components.pet.PetSettings.fromJson(petJson).displayName()
 
     SettingsRowList(
         scrollState = scrollState,
@@ -1492,45 +1448,22 @@ private fun TermuxSupportMenu(
 ) {
     val context = LocalContext.current
     val c = ai.antigem.theme.AppColors
-    LaunchedEffect(Unit) {
-        ai.antigem.data.x11.X11DesktopManager.init(context)
-        ai.antigem.data.x11.X11DesktopManager.refresh()
-    }
-    val x11 by ai.antigem.data.x11.X11DesktopManager.state.collectAsState()
     val apiMode = if (ai.antigem.data.local.LocalEnvironmentManager.getTermuxApiProvider(context) ==
         ai.antigem.data.local.LocalEnvironmentManager.TERMUX_API_PROVIDER_EXTERNAL) L.settings.dialog.termuxApiApp else L.common.builtIn
-    val (x11Value, x11Color) = when {
-        x11.running -> L.common.running to QuotaGreen
-        else -> null to null
-    }
+    val x11Value: String? = null
+    val x11Color: androidx.compose.ui.graphics.Color? = null
     SettingsRowList(
         cardBg = cardBg,
         groups = listOf(
             listOf(
                 SettingsRowItem(Icons.Outlined.Api, c.accentTeal, SettingsSection.TERMUX_API.title,
-                    apiMode) { onNavigate(SettingsSection.TERMUX_API) },
-                SettingsRowItem(Icons.Outlined.DesktopWindows, c.accentIndigo, SettingsSection.X11_DESKTOP.title,
-                    x11Value, x11Color) { onNavigate(SettingsSection.X11_DESKTOP) }
+                    apiMode) { onNavigate(SettingsSection.TERMUX_API) }
             )
         )
     )
 }
 
 /** The X11 Desktop row of the main settings page (Ubuntu chroot mode), with whether the X server runs. */
-@Composable
-private fun rememberX11Row(onNavigate: (SettingsSection) -> Unit): SettingsRowItem {
-    val context = LocalContext.current
-    LaunchedEffect(Unit) {
-        ai.antigem.data.x11.X11DesktopManager.init(context)
-        ai.antigem.data.x11.X11DesktopManager.refresh()
-    }
-    val x11 by ai.antigem.data.x11.X11DesktopManager.state.collectAsState()
-    val c = ai.antigem.theme.AppColors
-    return SettingsRowItem(Icons.Outlined.DesktopWindows, c.accentIndigo, SettingsSection.X11_DESKTOP.title,
-        if (x11.running) L.common.running else null, if (x11.running) QuotaGreen else null) {
-        onNavigate(SettingsSection.X11_DESKTOP)
-    }
-}
 
 /** What Settings → Utilities lists. Empty for now: when it is, the Utilities row is hidden. Add future handy tools here. */
 private fun utilityRows(onNavigate: (SettingsSection) -> Unit): List<SettingsRowItem> = emptyList()

@@ -52,11 +52,6 @@ import ai.antigem.domain.model.AiModel
 import ai.antigem.i18n.L
 import ai.antigem.theme.AppColors
 import ai.antigem.theme.QuotaGreen
-import ai.antigem.ui.claude.ClaudePickerSheet
-import ai.antigem.ui.claude.ControlChip
-import ai.antigem.ui.claude.PickerOption
-import ai.antigem.ui.claude.UsageBar
-import ai.antigem.ui.claude.usageColor
 import ai.antigem.ui.components.AgyAccent
 import exa.language_server_pb.ContextWindowUsage
 

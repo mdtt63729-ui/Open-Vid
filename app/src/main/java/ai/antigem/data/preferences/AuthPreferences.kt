@@ -455,9 +455,6 @@ class AuthPreferences(private val context: Context) {
         currentSecurityToken = token
         currentEdgeHeaderName = syncPrefs.getString("edge_header_name", null)?.takeIf { it.isNotBlank() } ?: DEFAULT_EDGE_HEADER_NAME
         currentEdgeHeaderValue = syncPrefs.getString("edge_header_value", "") ?: ""
-        // the PC in use (Connect to PC), unless one is set already: its address and token may have been refreshed since
-        val pc = runCatching { ai.antigem.data.pc.PcConnect.loadOverride(syncPrefs) }.getOrNull()
-        if (pc == null || pcOverride?.pcId != pc.pcId) pcOverride = pc
     }
 
     /** The user closed the "settings were reset" notice: not shown again. */

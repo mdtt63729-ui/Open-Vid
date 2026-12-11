@@ -1,6 +1,5 @@
 package ai.antigem.ui.browser.mcp
 
-import ai.antigem.data.rea.ReaWebBridge
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

@@ -49,10 +49,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ai.antigem.data.agent.claude.ClaudeCliStatus
-import ai.antigem.data.agent.claude.ClaudeStatus
-import ai.antigem.data.agent.opencode.OpenCodeState
-import ai.antigem.data.agent.codex.CodexState
 import ai.antigem.data.remote.AgyHubClient
 import ai.antigem.data.remote.SystemConnectionState
 import ai.antigem.data.remote.SystemStatus

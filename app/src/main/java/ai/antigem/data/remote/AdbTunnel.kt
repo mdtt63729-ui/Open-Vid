@@ -2,7 +2,6 @@ package ai.antigem.data.remote
 
 import android.content.Context
 import android.util.Log
-import ai.antigem.data.adb.AdbConnectManager
 import ai.antigem.data.preferences.AuthPreferences
 import com.jcraft.jsch.Session
 import kotlinx.coroutines.flow.MutableStateFlow

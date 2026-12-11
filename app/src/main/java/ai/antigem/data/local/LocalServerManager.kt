@@ -428,8 +428,6 @@ object LocalServerManager {
         LocalEnvironmentManager.ensureClaudeWrapper(appContext)
         // `opencode` in the terminal (only while the in-app install exists)
         LocalEnvironmentManager.ensureOpenCodeWrapper(appContext)
-        // `rish` (Shizuku) in the terminal, and the local server's port/key it reads
-        ai.antigem.data.adb.DeviceAccess.ensureTerminalCommands(appContext)
         // after an app update the package hooks and the dpkg wrapper are refreshed here too, not only in a new terminal
         TermuxRelocation.ensurePackageHooks(appContext)
         // termux-* commands: AntiGem's dispatcher; then the default packages (termux-api, which provides the commands, and ripgrep)
