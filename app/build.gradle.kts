@@ -22,8 +22,8 @@ android {
         applicationId = "com.openvid"
         minSdk = 24
         targetSdk = 28   // per PRD; raise if you don't need it
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
     signingConfigs {
         if (hasSigning) {
