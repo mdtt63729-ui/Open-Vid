@@ -1,5 +1,6 @@
 package ai.antigem.ui.settings.search
 
+import ai.antigem.data.jarvis.JarvisMcp
 import ai.antigem.i18n.L
 import ai.antigem.theme.ClaudeTerracotta
 import ai.antigem.ui.settings.SettingsSection

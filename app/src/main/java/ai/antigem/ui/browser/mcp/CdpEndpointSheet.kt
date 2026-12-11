@@ -1,6 +1,7 @@
 package ai.antigem.ui.browser.mcp
 
 import ai.antigem.data.clipboard.SafeClipboard
+import ai.antigem.data.rea.ReaWebBridge
 import ai.antigem.i18n.L
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

@@ -1,5 +1,9 @@
 package ai.antigem.ui.agents
 
+import ai.antigem.data.agent.claude.ClaudeCliStatus
+import ai.antigem.data.agent.claude.ClaudeStatus
+import ai.antigem.data.agent.codex.CodexState
+import ai.antigem.data.agent.opencode.OpenCodeState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable

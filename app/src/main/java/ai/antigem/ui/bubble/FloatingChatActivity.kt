@@ -1,5 +1,6 @@
 package ai.antigem.ui.bubble
 
+import ai.antigem.ui.ide.IdeScreen
 import android.content.Intent
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri

@@ -1,5 +1,7 @@
 package ai.antigem.data.memory
 
+import ai.antigem.data.checkpoint.ProjectCheckpoints
+import ai.antigem.data.jarvis.JarvisPreferences
 import android.util.Log
 import ai.antigem.data.agent.ChatCompletionMonitor
 import ai.antigem.data.files.AttachedFiles

@@ -1,5 +1,6 @@
 package ai.antigem.data.androiddev
 
+import ai.antigem.data.rea.ReaManager
 import android.content.Context
 import android.os.PowerManager
 import android.system.Os

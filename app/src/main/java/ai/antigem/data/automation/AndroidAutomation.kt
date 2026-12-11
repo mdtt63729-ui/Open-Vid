@@ -1,5 +1,13 @@
 package ai.antigem.data.automation
 
+import ai.antigem.BuildConfig
+import ai.antigem.data.adb.DeviceAccess
+import ai.antigem.data.local.LocalEnvironmentManager
+import ai.antigem.data.remote.SlashCommandItem
+import ai.antigem.data.vscreen.VScreen
+import ai.antigem.data.vscreen.VScreenNotice
+import ai.antigem.i18n.L
+import ai.antigem.ui.browser.PluginVersions
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
 import android.content.ComponentName

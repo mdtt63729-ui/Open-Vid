@@ -1,5 +1,6 @@
 package ai.antigem
 
+import ai.antigem.ui.ide.IdeScreen
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity

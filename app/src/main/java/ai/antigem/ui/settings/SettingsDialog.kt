@@ -1,5 +1,8 @@
 package ai.antigem.ui.settings
 
+import ai.antigem.data.adb.AdbConnectManager
+import ai.antigem.data.clipboard.SafeClipboard
+import ai.antigem.theme.QuotaGreen
 import ai.antigem.theme.pageWallpaper
 import ai.antigem.theme.chatPartBackground
 import androidx.compose.foundation.gestures.detectTapGestures

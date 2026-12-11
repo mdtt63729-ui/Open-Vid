@@ -5,6 +5,10 @@ import ai.antigem.data.attention.AttentionHub.ChatState
 import ai.antigem.data.attention.AttentionHub.Item
 import ai.antigem.data.homescreen.HomeIcons
 import ai.antigem.data.homescreen.HomeLinks
+import ai.antigem.data.jarvis.JarvisController
+import ai.antigem.data.jarvis.JarvisManagers
+import ai.antigem.data.jarvis.JarvisPreferences
+import ai.antigem.data.jarvis.JarvisTasks
 import ai.antigem.i18n.L
 import ai.antigem.ui.chat.ChatViewModel
 import android.app.Application

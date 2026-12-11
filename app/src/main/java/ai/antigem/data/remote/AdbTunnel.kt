@@ -1,5 +1,6 @@
 package ai.antigem.data.remote
 
+import ai.antigem.data.adb.AdbConnectManager
 import android.content.Context
 import android.util.Log
 import ai.antigem.data.preferences.AuthPreferences

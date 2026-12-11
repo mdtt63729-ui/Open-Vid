@@ -1,5 +1,6 @@
 package ai.antigem.data.memory
 
+import ai.antigem.data.checkpoint.ProjectCheckpoints
 import android.content.Context
 import android.content.SharedPreferences
 import ai.antigem.data.preferences.AuthPreferences

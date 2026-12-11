@@ -1,6 +1,8 @@
 package ai.antigem.data.homescreen
 
 import ai.antigem.SafeActivity
+import ai.antigem.data.jarvis.JarvisLauncher
+import ai.antigem.data.jarvis.JarvisTalkActivity
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log

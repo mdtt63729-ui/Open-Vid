@@ -1,5 +1,6 @@
 package ai.antigem.data.agent
 
+import ai.antigem.data.jarvis.JarvisPreferences
 import android.app.Application
 import android.content.Context
 import android.os.Build

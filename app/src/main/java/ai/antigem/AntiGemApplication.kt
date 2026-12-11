@@ -1,5 +1,6 @@
 package ai.antigem
 
+import ai.antigem.data.adb.AdbConnectManager
 import android.app.Application
 import android.content.Context
 import ai.antigem.data.updater.PluginUpdateCheckWorker
