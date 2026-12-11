@@ -131,6 +131,8 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     HOME_SCREEN({ L.settings.dialog.homeScreen }, { L.settings.dialog.widgetsShortcutsToChatsAndPages }),
     FILE_PICKER({ L.settings.dialog.filesInOtherApps }, { L.settings.dialog.antigemsAndUbuntusHomeFoldersIn }),
     STEM_RENDERING({ L.settings.dialog.stemDiagrams }, { L.settings.dialog.chemistryGraphsGeometrySimulations }),
+    /** ffmpeg and the still-image helper, installed into the app's Linux environment on demand. */
+    VIDEO_TOOLS({ "Video tools" }, { "ffmpeg for editing: photos and a reference clip into a video" }),
     SERVERS({ L.settings.dialog.whereAgentsRun }, { L.settings.dialog.thisPhoneAntigemOrUbuntuChroot }),
     CONNECT_PC({ L.settings.dialog.connectToPc }, { L.settings.dialog.useTheAgentsOnYourPc }),
     WEBVIEW_EXTENSIONS({ L.settings.dialog.customAntigemPlugins }, { L.settings.dialog.installAndManagePluginsMcpTools }),
@@ -1007,6 +1009,7 @@ fun SettingsDialog(
                     SettingsSection.AGENT_MEMORY -> AgentMemoryScreen(onOpenHistory = { currentSection = SettingsSection.AGENT_HISTORY })
                     SettingsSection.AGENT_HISTORY -> AgentHistoryScreen()
                     SettingsSection.STEM_RENDERING -> StemRenderingScreen()
+                    SettingsSection.VIDEO_TOOLS -> VideoToolsScreen(cardBg = cardBg, cardBorder = cardBorder)
                     // the same settings as Teams ⋮ → Settings (docs/teams/08-ui.md § Settings → Teams)
                     SettingsSection.TEAMS -> ai.antigem.ui.teams.TeamsSettingsContent(
                         vm = ai.antigem.ui.chat.ChatViewModelHolder.get(androidx.compose.ui.platform.LocalContext.current.applicationContext as android.app.Application),
@@ -1280,6 +1283,9 @@ private fun MainSettingsMenu(
     val stemContext = LocalContext.current
     remember { ai.antigem.data.render.RenderBundle.init(stemContext) }
     val stemInstalled by ai.antigem.data.render.RenderBundle.installed.collectAsState()
+    val videoToolsContext = LocalContext.current
+    remember { ai.antigem.data.local.VideoTools.init(videoToolsContext) }
+    val videoToolsOn by ai.antigem.data.local.VideoTools.installed.collectAsState()
     val stemRow = row(SettingsSection.STEM_RENDERING, Icons.Outlined.Science, c.accentTeal,
         if (stemInstalled) L.common.installed else null, if (stemInstalled) QuotaGreen else null)
 
@@ -1318,6 +1324,8 @@ private fun MainSettingsMenu(
                 row(SettingsSection.HOME_SCREEN, Icons.Outlined.Widgets, c.accentTeal),
                 row(SettingsSection.FILE_PICKER, Icons.Outlined.FolderShared, c.warning, if (filePickerOn) L.common.on else L.common.off),
                 stemRow,
+                row(SettingsSection.VIDEO_TOOLS, Icons.Outlined.Movie, c.accentIndigo,
+                    if (videoToolsOn) "ffmpeg" else null, if (videoToolsOn) QuotaGreen else null),
                 // where agents run (Termux, Ubuntu chroot or a server), and whether the app reaches it
                 row(SettingsSection.SERVERS, Icons.Outlined.Dns, c.info,
                     when {
