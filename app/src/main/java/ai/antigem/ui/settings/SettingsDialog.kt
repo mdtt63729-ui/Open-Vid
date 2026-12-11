@@ -10655,8 +10655,5 @@ private fun AboutSubScreen(
             }
         }
     }
-    // over the page while it plays; touches pass through to the page (only the message takes a tap)
-    if (eggOn) GemRainEasterEgg(onDone = { eggOn = false; vaultOpen = true })
-    if (vaultOpen) GemVaultGame(onClose = { vaultOpen = false })
     }
 }
