@@ -1,0 +1,97 @@
+name: Test UI - release APK
+
+on:
+  push:
+    branches: [ Test ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-apk:
+    name: Build, sign and publish test_ui.apk
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      # The keystore comes from the repository secrets. Any of the usual names works, so a secret added as
+      # SIGNING_KEY / KEYSTORE_BASE64 is picked up as well as RELEASE_KEYSTORE_BASE64.
+      - name: Prepare the signing key
+        id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 || secrets.SIGNING_KEY_BASE64 || secrets.KEYSTORE_BASE64 || secrets.SIGNING_KEY }}
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/signing"
+          KS="$RUNNER_TEMP/signing/release.jks"
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$KS"
+            echo "source=secret" >> "$GITHUB_OUTPUT"
+            echo "Keystore restored from the repository secret."
+          else
+            echo "No keystore secret found: signing this build with a temporary key." >&2
+            keytool -genkeypair -keystore "$KS" -alias openvid -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass tempopenvid -keypass tempopenvid \
+              -dname "CN=Open-Vid Test, O=Open-Vid, C=IN" >/dev/null
+            echo "source=generated" >> "$GITHUB_OUTPUT"
+          fi
+          test -s "$KS"
+          echo "keystore=$KS" >> "$GITHUB_OUTPUT"
+
+      - name: Build the release APK
+        run: |
+          set -e
+          export KEYSTORE_FILE="${{ steps.key.outputs.keystore }}"
+          if [ "${{ steps.key.outputs.source }}" = "secret" ]; then
+            export KEY_STORE_PASSWORD="${{ secrets.KEY_STORE_PASSWORD || secrets.STORE_PASSWORD || secrets.KEYSTOREPASSWORD }}"
+            export KEY_ALIAS="${{ secrets.KEY_ALIAS || secrets.ALIAS || secrets.KEYSTORE_ALIAS }}"
+            export KEY_PASSWORD="${{ secrets.KEY_PASSWORD || secrets.KEYPASSWORD || secrets.KEY_STORE_KEY_PASSWORD }}"
+            if [ -z "$KEY_STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+              echo "The keystore is in the secrets but its password/alias secrets are missing." >&2
+              echo "Add KEY_STORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD to Settings -> Secrets and variables -> Actions." >&2
+              exit 1
+            fi
+          else
+            export KEY_STORE_PASSWORD=tempopenvid
+            export KEY_ALIAS=openvid
+            export KEY_PASSWORD=tempopenvid
+          fi
+          gradle :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Rename the APK to test_ui.apk
+        run: |
+          set -e
+          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          echo "built: $APK"
+          cp "$APK" test_ui.apk
+          ls -lh test_ui.apk
+          # prove the signature is there before it is published
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$APKSIGNER" ]; then "$APKSIGNER" verify --print-certs test_ui.apk | head -n 5; fi
+
+      - name: Publish it on the Releases page
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-ui-${{ github.run_number }}
+          name: Open-Vid Test UI build ${{ github.run_number }}
+          prerelease: true
+          body: |
+            Test build of the Open-Vid UI project (branch `Test`).
+
+            - APK: **test_ui.apk**
+            - Commit: `${{ github.sha }}`
+            - Signed with: ${{ steps.key.outputs.source == 'secret' && 'the repository keystore secret' || 'a temporary key (no keystore secret was found)' }}
+          files: test_ui.apk
