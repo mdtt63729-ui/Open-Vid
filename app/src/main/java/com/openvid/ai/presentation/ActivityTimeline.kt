@@ -33,12 +33,12 @@ fun formatDuration(ms: Long): String = when {
 
 /** One glyph per status: hollow ring, rotating arc, drawn check, error mark, cancelled dash. */
 @Composable
-fun StatusGlyph(status: ActivityStatus, size: Dp = 22.dp) {
+fun StatusGlyph(status: ActivityStatus, dim: Dp = 22.dp) {
     val cs = MaterialTheme.colorScheme
     AnimatedContent(status, label = "glyph", transitionSpec = {
         (scaleIn(spring(0.55f, 500f), 0.6f) + fadeIn(tween(140))) togetherWith (scaleOut(tween(100), 0.7f) + fadeOut(tween(100)))
     }) { s ->
-        Box(Modifier.size(size), Alignment.Center) {
+        Box(Modifier.size(dim), Alignment.Center) {
             when (s) {
                 ActivityStatus.PENDING -> Canvas(Modifier.fillMaxSize()) {
                     drawCircle(cs.outlineVariant, size.minDimension / 2 - 1.5.dp.toPx(), style = Stroke(1.6.dp.toPx()))
