@@ -4,7 +4,7 @@ package com.openvid.ai.provider
 class AIProviderManager(keys: SecureKeyStore, settings: SettingsStore) {
     private val map = LinkedHashMap<String, AIProvider>()
     init {
-        register(GeminiProvider { keys.get("gemini") })
+        register(GeminiProvider(apiKey = { keys.get("gemini") }))
         register(OpenAICompatibleProvider({ keys.get("openai_compat") }, { settings.snapshot().baseUrl }))
     }
     fun register(p: AIProvider) { map[p.id] = p }

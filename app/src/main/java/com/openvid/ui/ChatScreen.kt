@@ -10,6 +10,7 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -108,7 +110,7 @@ fun ChatScreen(vm: ChatViewModel, dark: Boolean, onToggleTheme: () -> Unit) {
                         onSend = send, onStop = { vm.stop() },
                         modifier = Modifier.onSizeChanged { h = it.height }
                     )
-                    AnimatedVisibility(
+                    androidx.compose.animation.AnimatedVisibility(
                         attachOpen,
                         Modifier.align(Alignment.BottomStart).offset { IntOffset(0, -(h + 10.dp.roundToPx())) },
                         enter = scaleIn(spring(0.7f, 500f), 0.7f, TransformOrigin(0f, 1f)) + fadeIn(tween(140)),

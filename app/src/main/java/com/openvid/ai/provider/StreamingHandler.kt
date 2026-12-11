@@ -2,6 +2,7 @@ package com.openvid.ai.provider
 
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.ProducerScope
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import java.net.HttpURLConnection
