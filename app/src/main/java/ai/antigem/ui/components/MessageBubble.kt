@@ -291,7 +291,13 @@ fun MessageBubble(
                     if (isInFeedSelection()) body() else SelectionContainer { body() }
 
                 } else if (message.isStreaming && !hasActiveRunningTool && message.content.isEmpty() && message.thoughtText.isNullOrEmpty() && message.toolCalls.isEmpty()) {
-                    ModelTypingIndicator(modelId = modelId)
+                    androidx.compose.foundation.layout.Row(
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        // the Open-Vid thinking dots, drawn only
+                        ai.antigem.ui.premium.ThinkingDots(Modifier.padding(end = 10.dp))
+                        ModelTypingIndicator(modelId = modelId)
+                    }
                 }
 
                 // the pulsing tail of the Open-Vid chat UI: drawn only, so it never re-lays out the bubble

@@ -2736,6 +2736,19 @@ fun ChatScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = ai.antigem.ui.components.CenteredAbovePinnedLast
                             ) {
+                                // the Open-Vid motion: a sparkle and a greeting rise into place on an empty chat
+                                ai.antigem.ui.premium.Sparkle(
+                                    key = "empty-chat",
+                                    modifier = Modifier.padding(bottom = 16.dp).size(46.dp)
+                                )
+                                ai.antigem.ui.premium.RevealText(
+                                    text = "What are we making today?",
+                                    key = "empty-chat",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    startDelay = 200
+                                )
+                                Spacer(Modifier.height(22.dp))
+
                                 if (!isNetworkConnected) {
                                     ai.antigem.ui.components.NewChatOfflinePromptCard(
                                         modifier = Modifier.padding(bottom = 20.dp)
