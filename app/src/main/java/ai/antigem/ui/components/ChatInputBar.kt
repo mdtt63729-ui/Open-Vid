@@ -95,6 +95,8 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.util.UUID
 import ai.antigem.i18n.L
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
 
 /**
  * Elegant 4-bar audio waveform icon matching Claude's signature voice mode button.
@@ -1451,6 +1453,13 @@ fun ChatInputBar(
                                 !isOnline -> offlineMessage
                                 else -> null
                             }
+                            val sendInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                            val sendPressed by sendInteraction.collectIsPressedAsState()
+                            val sendScale by androidx.compose.animation.core.animateFloatAsState(
+                                targetValue = if (sendPressed) 0.86f else 1f,
+                                animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 700f),
+                                label = "sendScale"
+                            )
                             Surface(
                                 onClick = {
                                     val trimmed = textFieldState.text.toString().trim()
@@ -1474,8 +1483,10 @@ fun ChatInputBar(
                                 },
                                 shape = CircleShape,
                                 color = sendBtnColor,
+                                interactionSource = sendInteraction,
                                 modifier = Modifier
                                     .size(36.dp)
+                                    .graphicsLayer { scaleX = sendScale; scaleY = sendScale }
                                     .then(if (sendStateDesc != null) Modifier.semantics { stateDescription = sendStateDesc } else Modifier)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
