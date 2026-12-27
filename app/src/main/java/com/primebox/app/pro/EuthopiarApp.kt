@@ -83,6 +83,13 @@ class EuthopiarApp : Application(), SingletonImageLoader.Factory {
 
                 // 4) CloudStream extensions: refresh the saved repo when there is one.
                 runCatching { com.lagradost.api.CloudStreamStartup.refresh(this@EuthopiarApp) }
+                // Hand every loaded .cs3 extension to the same plugin registry the JS plugins
+                // use, so search / sources / the plugin list treat them the same way.
+                runCatching {
+                    com.primebox.app.pro.data.CloudStreamCatalog.registerLoaded(
+                        com.primebox.app.pro.core.registry.PluginRegistry.Default
+                    )
+                }
 
                 android.util.Log.i(
                     "EuthopiarApp",
@@ -131,6 +138,13 @@ class EuthopiarApp : Application(), SingletonImageLoader.Factory {
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
                 runCatching { com.lagradost.api.CloudStreamStartup.warmUp(this) }
                 runCatching { com.lagradost.api.CloudStreamStartup.refresh(this) }
+                // Register the loaded .cs3 providers in the shared PluginRegistry, exactly like
+                // the JavaScript plugins do, so every screen already asks them.
+                runCatching {
+                    com.primebox.app.pro.data.CloudStreamCatalog.registerLoaded(
+                        com.primebox.app.pro.core.registry.PluginRegistry.Default
+                    )
+                }
             }.start()
         }
 

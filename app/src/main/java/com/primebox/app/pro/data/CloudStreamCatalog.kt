@@ -1,8 +1,11 @@
 package com.primebox.app.pro.data
 
+import android.content.Context
 import com.lagradost.api.CloudStreamAdapter
 import com.lagradost.api.CloudStreamMapper
 import com.lagradost.api.CloudStreamProviders
+import com.lagradost.api.CloudStreamSettings
+import com.primebox.app.pro.core.model.PluginManifest
 import com.primebox.app.pro.core.model.CatalogRow
 import com.primebox.app.pro.core.model.MediaItem
 import com.primebox.app.pro.core.model.MediaType
@@ -32,6 +35,32 @@ object CloudStreamCatalog {
             }
         }
         return added
+    }
+
+    /**
+     * One PluginManifest per loaded extension, so the same plugin manager list that shows
+     * the JavaScript plugins also shows the .cs3 ones with the same enable switch.
+     * The id is prefixed "cs:" so it can never collide with a JavaScript plugin id.
+     */
+    fun manifests(context: Context): List<PluginManifest> =
+        CloudStreamProviders.all().map { p ->
+            PluginManifest(
+                id = "cs:" + p.internalName,
+                name = p.name,
+                version = 1,
+                versionName = "1.0.0",
+                author = "CloudStream",
+                siteUrl = p.mainUrl,
+                description = "CloudStream extension",
+                className = "com.lagradost.api.CloudStreamPlugin",
+                isEnabled = CloudStreamSettings.isPluginEnabled(context, p.internalName),
+                supportedTypes = listOf("MOVIE", "SERIES", "ANIME")
+            )
+        }
+
+    /** Removes one loaded extension from the plugin registry (after an uninstall). */
+    fun unregister(registry: com.primebox.app.pro.core.registry.PluginRegistry, name: String) {
+        registry.unregisterPlugin(name)
     }
 
     /** Home rows from every loaded extension, provider name on each row. */

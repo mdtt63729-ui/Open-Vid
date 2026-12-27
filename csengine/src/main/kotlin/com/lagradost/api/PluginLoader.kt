@@ -23,6 +23,15 @@ object PluginLoader {
     fun loadedNames(): List<String> = synchronized(loaders) { loaders.keys.toList() }
 
     /**
+     * The internalName of the .cs3 that owns [api], found by matching the class loader the
+     * provider object was created by. Lets the app uninstall / disable the right file.
+     */
+    fun internalNameOf(api: Any): String? = synchronized(loaders) {
+        val cl = api.javaClass.classLoader
+        loaders.entries.firstOrNull { it.value === cl }?.key
+    }
+
+    /**
      * Loads [file] and returns how many providers it registered.
      * Every failure is caught: a broken plugin must never take the app down.
      */

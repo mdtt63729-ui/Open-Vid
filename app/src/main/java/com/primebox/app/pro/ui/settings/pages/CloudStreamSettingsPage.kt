@@ -93,6 +93,11 @@ fun CloudStreamSettingsPage() {
                     }
                     installed = CloudStreamManager.installed(context)
                     loaded = CloudStreamProviders.names()
+                    runCatching {
+                        com.primebox.app.pro.data.CloudStreamCatalog.registerLoaded(
+                            com.primebox.app.pro.core.registry.PluginRegistry.Default
+                        )
+                    }
                     busy = false
                     failures = report?.failed ?: emptyList()
                     status = when {
@@ -146,6 +151,10 @@ fun CloudStreamSettingsPage() {
                         CloudStreamManager.uninstall(context, name)
                         installed = CloudStreamManager.installed(context)
                         loaded = CloudStreamProviders.names()
+                        runCatching {
+                            com.primebox.app.pro.core.registry.PluginRegistry.Default
+                                .unregisterPlugin(name)
+                        }
                     }) { Text("Remove", color = MaterialTheme.colorScheme.onSurface) }
                 }
             }

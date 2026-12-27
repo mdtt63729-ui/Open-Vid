@@ -1,13 +1,15 @@
 package com.lagradost.api
 
 import android.content.Context
+import com.lagradost.cloudstream3.APIHolder
+import com.lagradost.cloudstream3.MainAPI
 
 /**
  * The providers the engine has loaded, in the shape the app needs: a name, a base url
  * and the live object it can call for home, search, details and sources.
  *
- * Everything goes through reflection so this module never needs the extension classes at
- * compile time — only at runtime, where the .cs3 files provide them.
+ * These are the real CloudStream [MainAPI] objects the extensions register in
+ * [APIHolder.allProviders], so a .cs3 extension is used exactly like any other provider.
  */
 object CloudStreamProviders {
 
@@ -15,37 +17,21 @@ object CloudStreamProviders {
         val internalName: String,
         val name: String,
         val mainUrl: String,
-        val api: Any
+        val api: MainAPI
     )
-
-    private fun holder(): Class<*>? =
-        runCatching { Class.forName("com.lagradost.cloudstream3.APIHolder") }.getOrNull()
-
-
-    /** CloudStream keeps its providers in an atomic list, so the value must be read out. */
-    private fun readProviders(holder: Class<*>): List<Any> = runCatching {
-        val field = holder.getField("allProviders")
-        val ref = field.get(null) ?: return emptyList()
-        val value = runCatching { ref.javaClass.getMethod("getValue").invoke(ref) }.getOrNull()
-            ?: runCatching { ref.javaClass.getMethod("get").invoke(ref) }.getOrNull()
-            ?: runCatching { ref.javaClass.getDeclaredField("value").let { f -> f.isAccessible = true; f.get(ref) } }.getOrNull()
-        when (value) {
-            is Collection<*> -> value.filterNotNull()
-            else -> emptyList()
-        }
-    }.getOrDefault(emptyList())
 
     /** Every provider currently registered by a loaded extension. */
     fun all(): List<Provider> {
-        val holder = holder() ?: return emptyList()
-        val list = readProviders(holder)
+        val list: List<MainAPI> = runCatching {
+            val all = APIHolder.allProviders
+            all.withLock { all.toList() }
+        }.getOrDefault(emptyList())
         return list.mapNotNull { api ->
-            val cls = api.javaClass
-            val name = runCatching { cls.getMethod("getName").invoke(api) as? String }.getOrNull()
-                ?: cls.simpleName
-            val url = runCatching { cls.getMethod("getMainUrl").invoke(api) as? String }.getOrNull()
-                ?: ""
-            Provider(name, name, url, api)
+            val name = runCatching { api.name }.getOrNull()?.takeIf { it.isNotBlank() }
+                ?: api.javaClass.simpleName
+            val url = runCatching { api.mainUrl }.getOrNull().orEmpty()
+            val internal = runCatching { PluginLoader.internalNameOf(api) }.getOrNull() ?: name
+            Provider(internal, name, url, api)
         }
     }
 

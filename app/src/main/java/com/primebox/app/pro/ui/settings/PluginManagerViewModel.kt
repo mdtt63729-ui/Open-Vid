@@ -352,7 +352,11 @@ class PluginManagerViewModel(
             try {
                 addonRepository.initialize()
                 val installed = pluginService.getInstalledPlugins().distinctBy { it.id }
-                _installedPlugins.value = installed.filterNot { it.isAdultPlugin }
+                // CloudStream .cs3 extensions: one manifest each, listed beside the JS plugins
+                val cloudStream = runCatching {
+                    com.primebox.app.pro.data.CloudStreamCatalog.manifests(getApplication())
+                }.getOrDefault(emptyList())
+                _installedPlugins.value = (installed + cloudStream).distinctBy { it.id }.filterNot { it.isAdultPlugin }
 
                 // Fetch community plugins from configured repos in parallel
                 val urls = preferencesRepository.repositoryUrls.first()
@@ -399,7 +403,14 @@ class PluginManagerViewModel(
     fun togglePluginEnabled(manifest: PluginManifest) {
         viewModelScope.launch {
             val newEnabled = !manifest.isEnabled
-            pluginService.setPluginEnabled(manifest, newEnabled)
+            if (manifest.id.startsWith("cs:")) {
+                // CloudStream .cs3 extension: same switch as a JS plugin, stored per internalName
+                val internalName = manifest.id.removePrefix("cs:")
+                com.lagradost.api.CloudStreamSettings.setPluginEnabled(getApplication(), internalName, newEnabled)
+                registry.setPluginEnabled(manifest.name, newEnabled)
+            } else {
+                pluginService.setPluginEnabled(manifest, newEnabled)
+            }
             _installedPlugins.value = _installedPlugins.value.map {
                 if (it.id == manifest.id) it.copy(isEnabled = newEnabled) else it
             }
@@ -443,7 +454,16 @@ class PluginManagerViewModel(
 
     fun uninstallPlugin(manifest: PluginManifest, onComplete: (Boolean) -> Unit) {
         viewModelScope.launch {
-            val success = pluginService.uninstallPlugin(manifest.id)
+            val success = if (manifest.id.startsWith("cs:")) {
+                val internalName = manifest.id.removePrefix("cs:")
+                val removed = runCatching {
+                    com.lagradost.api.CloudStreamManager.uninstall(getApplication(), internalName)
+                }.getOrDefault(false)
+                registry.unregisterPlugin(manifest.name)
+                removed
+            } else {
+                pluginService.uninstallPlugin(manifest.id)
+            }
             if (success) {
                 loadPlugins()
             }
