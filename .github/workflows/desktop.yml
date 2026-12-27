@@ -1,0 +1,70 @@
+name: PrimeBox Pro Desktop
+
+on:
+  push:
+    branches: [ desktop-windows, desktop-macos, desktop-linux ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+            task: packageExe
+          - os: macos-latest
+            name: macOS
+            task: packageDmg
+          - os: ubuntu-latest
+            name: Linux
+            task: packageDeb
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install WiX (Windows installer toolchain)
+        if: runner.os == 'Windows'
+        run: choco install wixtoolset --no-progress -y
+
+      - name: Install packaging tools (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y fakeroot dpkg
+
+      - name: Make the wrapper executable (unix)
+        if: runner.os != 'Windows'
+        run: chmod +x gradlew
+
+      - name: Build the installer
+        run: ./gradlew :desktop:${{ matrix.task }} --no-daemon --stacktrace
+
+      - name: Collect the installer
+        shell: bash
+        run: |
+          mkdir -p out
+          find desktop/build/compose/binaries/main -type f \( -name '*.exe' -o -name '*.msi' -o -name '*.dmg' -o -name '*.deb' \) -exec cp {} out/ \;
+          ls -lh out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrimeBox-Pro-${{ matrix.name }}-installer
+          path: out/*
+
+      # One shared release for every platform. Only this platform's asset is replaced;
+      # the other platforms' files are never touched.
+      - name: Publish to the shared release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          gh release view latest --repo "${{ github.repository }}" >/dev/null 2>&1 \
+            || gh release create latest --repo "${{ github.repository }}" \
+                 --title "PrimeBox Pro - latest" --notes "Every platform, newest build."
+          for f in out/*; do
+            gh release upload latest "$f" --repo "${{ github.repository }}" --clobber
+          done
