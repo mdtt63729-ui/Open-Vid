@@ -40,7 +40,7 @@ android {
             isShrinkResources = true
             signingConfig = if (System.getenv("SIGNING_KEY_FILE") != null)
                 signingConfigs.getByName("primeboxRelease")
-            else null
+            else signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
