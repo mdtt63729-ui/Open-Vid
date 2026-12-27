@@ -44,3 +44,9 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
 -dontwarn javax.annotation.**
+
+# CloudStream 3 runtime (recloudstream library) pulls in the Rhino JS engine, which
+# references desktop-only java.beans / javax.script classes that do not exist on Android.
+-dontwarn java.beans.**
+-dontwarn javax.script.**
+-dontwarn org.mozilla.javascript.**
