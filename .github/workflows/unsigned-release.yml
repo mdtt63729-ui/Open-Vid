@@ -40,3 +40,5 @@ jobs:
           name: primebox-unsigned-release-apk
           path: app/build/outputs/apk/release/*unsigned*.apk
           retention-days: 14
+
+# trigger
