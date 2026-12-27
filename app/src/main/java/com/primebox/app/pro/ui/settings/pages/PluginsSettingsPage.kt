@@ -1961,6 +1961,7 @@ fun PluginsSettingsPage(
                             }
                         }
                     }
+                    else -> {}
                 }
             }
         }
