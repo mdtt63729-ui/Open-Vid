@@ -98,7 +98,8 @@ fun PluginsSettingsPage(
     onBack: () -> Unit,
     onNavigateToRepo: ((String) -> Unit)? = null,
     viewModel: PluginManagerViewModel = viewModel(),
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    cs3Only: Boolean = false
 ) {
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
@@ -119,7 +120,13 @@ fun PluginsSettingsPage(
     val p2pStreamsEnabled by viewModel.p2pStreamsEnabled.collectAsState()
     val hasActiveDebrid by viewModel.hasActiveDebrid.collectAsState()
 
-    val pagerState = rememberPagerState(initialPage = 0, pageCount = { PluginsTab.entries.size })
+    // CloudStream Extensions = the very same page, limited to the .cs3 (CloudStream) side.
+    val tabs: List<PluginsTab> = if (cs3Only) {
+        listOf(PluginsTab.REPOSITORIES, PluginsTab.SCRAPERS)
+    } else {
+        PluginsTab.entries.toList()
+    }
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { tabs.size })
 
     var repoUrlInput by rememberSaveable { mutableStateOf("") }
     var addonUrlInput by rememberSaveable { mutableStateOf("") }
@@ -180,8 +187,9 @@ fun PluginsSettingsPage(
     val collapseFraction = (-collapseOffsetPx / maxCollapsePx).coerceIn(0f, 1f)
 
     // Live filtering for scrapers tab (matching name, description, types, and language)
-    val filteredScrapers = remember(installedPlugins, scraperSearchQuery) {
+    val filteredScrapers = remember(installedPlugins, scraperSearchQuery, cs3Only) {
         val base = installedPlugins.distinctBy { it.id }
+            .let { list -> if (cs3Only) list.filter { it.id.startsWith("cs:") } else list }
         if (scraperSearchQuery.isBlank()) {
             base
         } else {
@@ -229,7 +237,7 @@ fun PluginsSettingsPage(
                     )
 
                     Text(
-                        text = "Plugins & addons",
+                        text = if (cs3Only) "CloudStream Extensions" else "Plugins & addons",
                         style = TextStyle(
                             color = Color.White,
                             fontSize = 16.sp,
@@ -288,7 +296,7 @@ fun PluginsSettingsPage(
                     // Headline: "Plugins" and "& addons" on two lines, 32sp medium
                     Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                         Text(
-                            text = "Plugins",
+                            text = if (cs3Only) "CloudStream" else "Plugins",
                             style = AppTypography.displaySmall.copy(
                                 color = EuthopiarColors.TextWhite96,
                                 fontWeight = FontWeight.Medium,
@@ -297,7 +305,7 @@ fun PluginsSettingsPage(
                             )
                         )
                         Text(
-                            text = "& addons",
+                            text = if (cs3Only) "extensions" else "& addons",
                             style = AppTypography.displaySmall.copy(
                                 color = EuthopiarColors.TextWhite96,
                                 fontWeight = FontWeight.Medium,
@@ -427,12 +435,14 @@ fun PluginsSettingsPage(
             HubTabRow(
                 pagerState = pagerState,
                 onSelectTab = { tab ->
+                    val index = tabs.indexOf(tab).coerceAtLeast(0)
                     scope.launch {
-                        if (reduceMotion) pagerState.scrollToPage(tab.ordinal)
-                        else pagerState.animateScrollToPage(tab.ordinal)
+                        if (reduceMotion) pagerState.scrollToPage(index)
+                        else pagerState.animateScrollToPage(index)
                     }
                 },
-                reduceMotion = reduceMotion
+                reduceMotion = reduceMotion,
+                tabs = tabs
             )
 
             // 4. Horizontal Pager (Virtualized per-page LazyColumns)
@@ -442,8 +452,8 @@ fun PluginsSettingsPage(
                     .fillMaxWidth()
                     .weight(1f)
             ) { page ->
-                when (page) {
-                    0 -> {
+                when (tabs.getOrNull(page)) {
+                    PluginsTab.REPOSITORIES -> {
                         // TAB 1: REPOSITORIES
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
@@ -993,7 +1003,7 @@ fun PluginsSettingsPage(
                         }
                     }
 
-                    1 -> {
+                    PluginsTab.ADDONS -> {
                         // TAB 2: STREMIO ADDONS
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
@@ -1365,7 +1375,7 @@ fun PluginsSettingsPage(
                         }
                     }
 
-                    2 -> {
+                    PluginsTab.SCRAPERS -> {
                         // TAB 3: INSTALLED SCRAPERS (Virtualized LazyColumn for 120 FPS performance)
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
@@ -2130,6 +2140,7 @@ private fun HubTabRow(
     pagerState: PagerState,
     onSelectTab: (PluginsTab) -> Unit,
     reduceMotion: Boolean,
+    tabs: List<PluginsTab> = PluginsTab.entries.toList(),
     modifier: Modifier = Modifier
 ) {
     val density = LocalDensity.current
@@ -2140,7 +2151,7 @@ private fun HubTabRow(
     }
 
     val continuousPosition = (pagerState.currentPage + pagerState.currentPageOffsetFraction)
-        .coerceIn(0f, (PluginsTab.entries.size - 1).toFloat())
+        .coerceIn(0f, (tabs.size - 1).toFloat())
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -2154,7 +2165,7 @@ private fun HubTabRow(
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacing24),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            PluginsTab.entries.forEachIndexed { index, tab ->
+            tabs.forEachIndexed { index, tab ->
                 val tabDistance = kotlin.math.abs(continuousPosition - index)
                 val activeRatio = (1f - tabDistance).coerceIn(0f, 1f)
                 val textAlpha = 0.45f + (0.55f * activeRatio)
@@ -2210,8 +2221,8 @@ private fun HubTabRow(
                     .fillMaxWidth()
                     .adaptiveHorizontalSafePadding(baseStart = Dimens.spacing20, baseEnd = Dimens.spacing20, includeRailClearance = false)
             ) {
-                val baseIndex = continuousPosition.toInt().coerceIn(0, PluginsTab.entries.size - 1)
-                val nextIndex = (baseIndex + 1).coerceIn(0, PluginsTab.entries.size - 1)
+                val baseIndex = continuousPosition.toInt().coerceIn(0, tabs.size - 1)
+                val nextIndex = (baseIndex + 1).coerceIn(0, tabs.size - 1)
                 val fraction = if (reduceMotion) 0f else (continuousPosition - baseIndex).coerceIn(0f, 1f)
 
                 val baseTab = tabPositionsPx[baseIndex]

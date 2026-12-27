@@ -55,13 +55,32 @@ object PluginLoader {
             )
             val before = providerCount()
 
-            val entry = findPluginClass(loader, file)
-                ?: return Result(false, "no plugin class inside ${file.name}")
+            // CloudStream reads the class name from the .cs3's manifest.json (pluginClassName)
+            // and loads exactly that class — the dex entry list is only a fallback.
+            val declaredName = manifestClassName(file)
+            val entry: Class<*>? = declaredName
+                ?.let { runCatching { loader.loadClass(it) }.getOrNull() }
+                ?: findPluginClass(loader, file)
+            if (entry == null) return Result(false, "no plugin class inside ${file.name}")
 
-            // BasePlugin.load() is what registers the provider in APIHolder
             val instance = entry.getDeclaredConstructor().newInstance()
+            // CloudStream sets filename so the plugin knows its own file (and can be unloaded).
+            runCatching {
+                (instance as? com.lagradost.cloudstream3.plugins.BasePlugin)?.filename = file.absolutePath
+            }
             injectContext(instance, context)
-            entry.getMethod("load").invoke(instance)
+
+            // CloudStream: a `Plugin` gets load(context) (which defaults to load()),
+            // a bare BasePlugin gets load().
+            val isPlugin = runCatching {
+                Class.forName("com.lagradost.cloudstream3.plugins.Plugin").isInstance(instance)
+            }.getOrDefault(false)
+            if (isPlugin) {
+                runCatching { entry.getMethod("load", Context::class.java).invoke(instance, context) }
+                    .getOrElse { entry.getMethod("load").invoke(instance) }
+            } else {
+                entry.getMethod("load").invoke(instance)
+            }
 
             synchronized(loaders) { loaders[internalName] = loader }
             val added = providerCount() - before
@@ -101,8 +120,21 @@ object PluginLoader {
      * have to be read out of the archive first. Both layouts are handled: a plain dex, and
      * a zip with dex entries inside.
      */
+    /** The pluginClassName field of the .cs3's manifest.json, e.g. com.uhdmovies.UhdMoviesPlugin. */
+    private fun manifestClassName(file: File): String? = runCatching {
+        java.util.zip.ZipFile(file).use { zip ->
+            val entry = zip.getEntry("manifest.json") ?: return@use null
+            val text = zip.getInputStream(entry).bufferedReader().use { it.readText() }
+            org.json.JSONObject(text).optString("pluginClassName").takeIf { it.isNotBlank() }
+        }
+    }.getOrNull()
+
+    /** DexFile.entries() hands out "Lcom/foo/Bar;" descriptors, Class.forName wants com.foo.Bar. */
+    private fun normalizeDexName(name: String): String =
+        name.removePrefix("L").removeSuffix(";").replace('/', '.')
+
     private fun findPluginClass(loader: DexClassLoader, file: File): Class<*>? {
-        val names = classNamesIn(file, loader)
+        val names = classNamesIn(file, loader).map { normalizeDexName(it) }
         val base = "com.lagradost.cloudstream3.plugins.BasePlugin"
         for (name in names) {
             val cls = runCatching { Class.forName(name, false, loader) }.getOrNull() ?: continue

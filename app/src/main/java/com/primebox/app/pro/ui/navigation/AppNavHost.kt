@@ -1578,8 +1578,12 @@ fun AppNavHost(
                 popEnterTransition = { EuthopiarNavTransitions.lateralPopEnter(reduceMotion) },
                 popExitTransition = { EuthopiarNavTransitions.lateralPopExit(reduceMotion) }
             ) {
-                com.primebox.app.pro.ui.settings.pages.CloudStreamSettingsPage(
-                    onBack = { navController.popBackStack() }
+                // Same page as Plugins & addons, limited to the CloudStream (.cs3) side:
+                // same tabs, same rows, same Test button.
+                com.primebox.app.pro.ui.settings.pages.PluginsSettingsPage(
+                    onBack = { navController.popBackStack() },
+                    onNavigateToRepo = { repoRoute -> navController.navigateSafely(repoRoute) },
+                    cs3Only = true
                 )
             }
 
