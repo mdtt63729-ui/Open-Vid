@@ -44,19 +44,34 @@ object CloudStreamCatalog {
      */
     fun manifests(context: Context): List<PluginManifest> =
         CloudStreamProviders.all().map { p ->
+            val icon = com.lagradost.api.CloudStreamMetadata.iconUrl(context, p.internalName)
+            val desc = com.lagradost.api.CloudStreamMetadata.description(context, p.internalName)
             PluginManifest(
                 id = "cs:" + p.internalName,
                 name = p.name,
-                version = 1,
+                version = com.lagradost.api.CloudStreamMetadata.version(context, p.internalName),
                 versionName = "1.0.0",
                 author = "CloudStream",
                 siteUrl = p.mainUrl,
-                description = "CloudStream extension",
+                description = desc ?: "CloudStream extension",
+                iconUrl = icon,
                 className = "com.lagradost.api.CloudStreamPlugin",
                 isEnabled = CloudStreamSettings.isPluginEnabled(context, p.internalName),
                 supportedTypes = listOf("MOVIE", "SERIES", "ANIME")
             )
         }
+
+    /** The CloudStream repository link the user added, or null. */
+    fun repositoryUrl(context: Context): String? =
+        com.lagradost.api.CloudStreamStartup.savedRepo(context)
+
+    /** Number of .cs3 files installed on disk. */
+    fun installedCount(context: Context): Int =
+        com.lagradost.api.CloudStreamManager.installed(context).size
+
+    /** True when [url] is a CloudStream repo file (it carries "pluginLists"). */
+    fun looksLikeCloudStreamRepo(body: String?): Boolean =
+        body != null && body.contains("pluginLists")
 
     /** Removes one loaded extension from the plugin registry (after an uninstall). */
     fun unregister(registry: com.primebox.app.pro.core.registry.PluginRegistry, name: String) {

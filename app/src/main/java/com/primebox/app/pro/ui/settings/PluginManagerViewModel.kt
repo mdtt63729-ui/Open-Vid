@@ -58,6 +58,10 @@ class PluginManagerViewModel(
     private val _installedPlugins = MutableStateFlow<List<PluginManifest>>(emptyList())
     val installedPlugins: StateFlow<List<PluginManifest>> = _installedPlugins.asStateFlow()
 
+    /** The CloudStream repository link (repo.json) the user added, shown beside the JS repos. */
+    private val _cloudStreamRepoUrl = MutableStateFlow<String?>(null)
+    val cloudStreamRepoUrl: StateFlow<String?> = _cloudStreamRepoUrl.asStateFlow()
+
     private val _communityPlugins = MutableStateFlow<List<PluginManifest>>(emptyList())
     val communityPlugins: StateFlow<List<PluginManifest>> = _communityPlugins.asStateFlow()
 
@@ -357,6 +361,7 @@ class PluginManagerViewModel(
                     com.primebox.app.pro.data.CloudStreamCatalog.manifests(getApplication())
                 }.getOrDefault(emptyList())
                 _installedPlugins.value = (installed + cloudStream).distinctBy { it.id }.filterNot { it.isAdultPlugin }
+                _cloudStreamRepoUrl.value = com.primebox.app.pro.data.CloudStreamCatalog.repositoryUrl(getApplication())
 
                 // Fetch community plugins from configured repos in parallel
                 val urls = preferencesRepository.repositoryUrls.first()
@@ -473,6 +478,42 @@ class PluginManagerViewModel(
         }
     }
 
+    /** Removes the CloudStream repository and every .cs3 it installed. */
+    fun removeCloudStreamRepository() {
+        viewModelScope.launch {
+            val app = getApplication<Application>()
+            val url = com.primebox.app.pro.data.CloudStreamCatalog.repositoryUrl(app)
+            if (url != null) {
+                runCatching { com.lagradost.api.CloudStreamManager.removeRepository(app, url) }
+            }
+            com.lagradost.api.CloudStreamStartup.setRepo(app, null)
+            com.lagradost.api.CloudStreamSettings.setRepoUrl(app, null)
+            _cloudStreamRepoUrl.value = null
+            loadPlugins()
+        }
+    }
+
+    /** Re-fetches the CloudStream repository: anything whose version changed is installed again. */
+    fun updateCloudStreamRepository(onResult: (Boolean, String?) -> Unit) {
+        viewModelScope.launch {
+            val app = getApplication<Application>()
+            val url = com.primebox.app.pro.data.CloudStreamCatalog.repositoryUrl(app)
+            if (url == null) {
+                withContext(Dispatchers.Main) { onResult(false, "No CloudStream repository added") }
+                return@launch
+            }
+            val report = withContext(Dispatchers.IO) {
+                runCatching { com.lagradost.api.RepoPipeline.installAll(app, url) }.getOrNull()
+            }
+            runCatching { com.primebox.app.pro.data.CloudStreamCatalog.registerLoaded(registry) }
+            loadPlugins()
+            withContext(Dispatchers.Main) {
+                if (report == null) onResult(false, "Could not reach the CloudStream repository")
+                else onResult(true, "Installed ${report.installed} of ${report.found} CloudStream extensions")
+            }
+        }
+    }
+
     fun addRepository(url: String, onResult: (Boolean, String?) -> Unit) {
         viewModelScope.launch {
             val trimmed = url.trim()
@@ -484,6 +525,33 @@ class PluginManagerViewModel(
             }
 
             try {
+                // A CloudStream repository file (it has "pluginLists") is installed by the
+                // CloudStream engine instead, from the very same input field.
+                val probe = runCatching {
+                    com.primebox.app.pro.core.js.network.httpRequestRaw(
+                        "GET", trimmed, emptyMap(), "", followRedirects = true
+                    )
+                }.getOrNull()
+                if (probe != null && probe.status in 200..299 &&
+                    com.primebox.app.pro.data.CloudStreamCatalog.looksLikeCloudStreamRepo(probe.body)
+                ) {
+                    val report = withContext(Dispatchers.IO) {
+                        runCatching {
+                            com.lagradost.api.CloudStreamSettings.setRepoUrl(getApplication(), trimmed)
+                            com.lagradost.api.CloudStreamStartup.setRepo(getApplication(), trimmed)
+                            com.lagradost.api.RepoPipeline.installAll(getApplication(), trimmed)
+                        }.getOrNull()
+                    }
+                    runCatching {
+                        com.primebox.app.pro.data.CloudStreamCatalog.registerLoaded(registry)
+                    }
+                    loadPlugins()
+                    withContext(Dispatchers.Main) {
+                        if (report == null) onResult(false, "Could not reach the CloudStream repository")
+                        else onResult(true, "Installed ${report.installed} CloudStream extensions")
+                    }
+                    return@launch
+                }
                 val count = pluginService.installAllFromRepo(trimmed)
                 if (count >= 0) {
                     preferencesRepository.addRepositoryUrl(trimmed)

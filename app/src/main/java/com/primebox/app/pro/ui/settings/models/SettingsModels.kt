@@ -95,6 +95,13 @@ enum class SettingsPage(
         category = SettingsCategory.Ecosystem,
         icon = androidx.compose.material.icons.Icons.Outlined.Tv
     ),
+    CloudStream(
+        route = "settings/cloudstream",
+        titleRes = R.string.settings_page_cloudstream_title,
+        subtitleRes = R.string.settings_page_cloudstream_subtitle,
+        category = SettingsCategory.Ecosystem,
+        icon = androidx.compose.material.icons.Icons.Outlined.Extension
+    ),
     Gifts(
         route = "settings/gifts",
         titleRes = R.string.settings_page_gifts_title,

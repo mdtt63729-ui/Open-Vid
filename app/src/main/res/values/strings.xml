@@ -304,7 +304,9 @@
 <string name="settings_page_appearance_subtitle">Card scale, top 10 look, long-press sheets</string>
 <string name="settings_page_integrations_title">Integrations</string>
 <string name="settings_page_integrations_subtitle">Trakt, Simkl, Real-Debrid, AllDebrid</string>
-<string name="settings_page_plugins_title">Plugins &amp; Scrapers</string>
+<string name="settings_page_cloudstream_title">CloudStream Extensions</string>
+    <string name="settings_page_cloudstream_subtitle">.cs3 extensions, repo.json, install &amp; remove</string>
+    <string name="settings_page_plugins_title">Plugins &amp; Scrapers</string>
 <string name="settings_page_plugins_subtitle">Repositories, sources, live tester</string>
 <string name="settings_page_tv_title">PrimeBox Pro TV</string>
 <string name="settings_page_tv_subtitle">Pair TV, playback remote &amp; setup push</string>

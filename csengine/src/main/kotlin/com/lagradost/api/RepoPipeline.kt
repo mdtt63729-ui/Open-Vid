@@ -54,7 +54,10 @@ object RepoPipeline {
                 val dl = PluginDownloader.download(plugin.url, target, plugin.fileHash)
                 if (dl.file == null) { failed += "${plugin.internalName}: ${dl.error}"; continue }
                 val loaded = PluginLoader.load(context, plugin.internalName, dl.file)
-                if (loaded.ok) installed++ else failed += "${plugin.internalName}: ${loaded.error}"
+                if (loaded.ok) {
+                    installed++
+                    CloudStreamMetadata.save(context, plugin.internalName, plugin.iconUrl, plugin.description, plugin.version)
+                } else failed += "${plugin.internalName}: ${loaded.error}"
             }
         }
         return Report(repo.name, found, installed, failed)

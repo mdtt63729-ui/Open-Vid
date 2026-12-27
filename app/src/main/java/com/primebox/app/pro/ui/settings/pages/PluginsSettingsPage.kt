@@ -111,6 +111,7 @@ fun PluginsSettingsPage(
     val installedPlugins by viewModel.installedPlugins.collectAsState()
     val providerRepos by viewModel.providerRepos.collectAsState()
     val repositoryUrls by viewModel.repositoryUrls.collectAsState()
+    val cloudStreamRepoUrl by viewModel.cloudStreamRepoUrl.collectAsState()
     val addonsUiState by viewModel.addonsUiState.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val testingIds by viewModel.testingPluginIds.collectAsState()
@@ -835,6 +836,154 @@ fun PluginsSettingsPage(
                                     if (url != repoList.lastOrNull()) {
                                         PluginsHairlineDivider()
                                     }
+                                }
+                            }
+
+                            // CloudStream repository (repo.json): listed beside the JS repositories,
+                            // with a CS3 badge, and the same update / delete actions.
+                            cloudStreamRepoUrl?.let { csUrl ->
+                                item(key = "cloudstream_repo") {
+                                    val csHost = remember(csUrl) {
+                                        csUrl.removePrefix("https://").removePrefix("http://").substringBefore("/")
+                                    }
+                                    val csCount = remember(csUrl, installedPlugins) {
+                                        installedPlugins.count { it.id.startsWith("cs:") }
+                                    }
+                                    Column {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .pluginsPressable(scaleDown = 0.98f) {
+                                                    onNavigateToRepo?.invoke("settings/cloudstream")
+                                                }
+                                                .padding(vertical = Dimens.spacing8),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(Dimens.spacing12)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Public,
+                                                contentDescription = null,
+                                                tint = EuthopiarColors.TextWhite82,
+                                                modifier = Modifier.size(Dimens.iconM)
+                                            )
+                                            Column(
+                                                modifier = Modifier.weight(1f),
+                                                verticalArrangement = Arrangement.spacedBy(Dimens.spacing2)
+                                            ) {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacing8)
+                                                ) {
+                                                    Text(
+                                                        text = "CloudStream repository",
+                                                        style = AppTypography.bodyLarge.copy(
+                                                            color = EuthopiarColors.TextWhite96,
+                                                            fontWeight = FontWeight.Medium
+                                                        ),
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        modifier = Modifier.weight(1f, fill = false)
+                                                    )
+                                                    Text(
+                                                        text = "CS3",
+                                                        style = AppTypography.labelSmall.copy(
+                                                            color = EuthopiarColors.TextWhite96,
+                                                            fontWeight = FontWeight.SemiBold
+                                                        ),
+                                                        modifier = Modifier
+                                                            .clip(ShapeFull)
+                                                            .background(EuthopiarColors.SurfaceLow)
+                                                            .border(Dimens.HairlineWidth, EuthopiarColors.HairlineBorder, ShapeFull)
+                                                            .padding(horizontal = Dimens.spacing8, vertical = 2.dp)
+                                                    )
+                                                }
+                                                Text(
+                                                    text = "$csCount extensions — $csHost",
+                                                    style = AppTypography.bodySmall.copy(
+                                                        color = EuthopiarColors.TextWhite54
+                                                    ).tabularNumbers(),
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(Dimens.minTouchTarget)
+                                                    .clip(CircleShape)
+                                                    .pluginsPressable(scaleDown = 0.98f) {
+                                                        statusDialogState = StatusDialogState.Installing
+                                                        viewModel.updateCloudStreamRepository { success, msg ->
+                                                            statusDialogState = if (success) StatusDialogState.Success(msg ?: "CloudStream repository updated")
+                                                            else StatusDialogState.Error(msg ?: "Failed to update CloudStream repository")
+                                                        }
+                                                    },
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Outlined.Sync,
+                                                    contentDescription = "Update CloudStream extensions",
+                                                    tint = EuthopiarColors.TextWhite72,
+                                                    modifier = Modifier.size(Dimens.iconM)
+                                                )
+                                            }
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(Dimens.minTouchTarget)
+                                                    .clip(CircleShape)
+                                                    .pluginsPressable(scaleDown = 0.98f) {
+                                                        viewModel.removeCloudStreamRepository()
+                                                    },
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Outlined.Delete,
+                                                    contentDescription = "Delete CloudStream repository",
+                                                    tint = EuthopiarColors.TextWhite45,
+                                                    modifier = Modifier.size(Dimens.iconM)
+                                                )
+                                            }
+                                        }
+                                        PluginsHairlineDivider()
+                                    }
+                                }
+                            }
+
+                            item(key = "cloudstream_page") {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .pluginsPressable(scaleDown = 0.98f) {
+                                            onNavigateToRepo?.invoke("settings/cloudstream")
+                                        }
+                                        .padding(vertical = Dimens.spacing8),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacing12)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Extension,
+                                        contentDescription = null,
+                                        tint = EuthopiarColors.TextWhite82,
+                                        modifier = Modifier.size(Dimens.iconM)
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "CloudStream extensions",
+                                            style = AppTypography.bodyLarge.copy(
+                                                color = EuthopiarColors.TextWhite96,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        )
+                                        Text(
+                                            text = "Installed .cs3 extensions, add a repo.json, enable or remove",
+                                            style = AppTypography.bodySmall.copy(color = EuthopiarColors.TextWhite54)
+                                        )
+                                    }
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Outlined.ArrowForwardIos,
+                                        contentDescription = "Open",
+                                        tint = Color.White.copy(alpha = 0.35f),
+                                        modifier = Modifier.size(13.dp)
+                                    )
                                 }
                             }
 
