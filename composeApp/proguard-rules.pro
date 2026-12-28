@@ -1,0 +1,3 @@
+-keepattributes *Annotation*
+-keep class com.andromotion.core.** { *; }
+-keep class com.andromotion.update.** { *; }
