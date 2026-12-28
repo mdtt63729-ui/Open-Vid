@@ -21,8 +21,8 @@ data class UpdateInfo(
 
 object GitHubUpdater {
     // Replace with your real GitHub repository slug before publishing releases
-    const val DEFAULT_OWNER = "YOUR_GITHUB_USERNAME"
-    const val DEFAULT_REPO = "AndroMotion"
+    const val DEFAULT_OWNER = "mdtt63729-ui"
+    const val DEFAULT_REPO = "Open-Vid"
 
     suspend fun checkLatest(
         owner: String = DEFAULT_OWNER,
